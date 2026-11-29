@@ -1,4 +1,4 @@
-# Product Requirements Document: devtrack
+# Product Requirements Document: Cursus
 
 Developer Job Tracker and Intelligent CV Tailoring System
 
@@ -8,7 +8,7 @@ Author: Mayen Akech (BIT/2024/44537). Version 0.1 (draft). Date: 10 October 2026
 
 ### 1.1 Purpose
 
-This document says what devtrack must do, for whom, and how we know it works. The build and the implementation documentation use it. It does not change the submitted proposal.
+This document says what Cursus must do, for whom, and how we know it works. The build and the implementation documentation use it. It does not change the submitted proposal.
 
 The requirements below describe the target product; they are not a claim that every feature is
 implemented. See [ROADMAP.md](./ROADMAP.md) for delivery status and [API.md](./API.md) and
@@ -26,9 +26,10 @@ description, and shows a deterministic match score and missing keywords. Saving 
 currently creates an unchanged CV snapshot linked to the application and source CV; it does not
 generate a rewritten tailored CV.
 
-### 1.4 Working title
+### 1.4 Product name
 
-"devtrack" is a working title. The name is set in two config files only (`client/src/config/app.js` and `server/src/config/app.js`). A rename must not need other code changes.
+Cursus is the product name. It is configured in `client/src/config/app.js` and
+`server/src/config/app.js`, and package metadata uses the lowercase `cursus` identifier.
 
 ## 2. Goals, non-goals, and success measures
 

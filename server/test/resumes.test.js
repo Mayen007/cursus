@@ -203,6 +203,14 @@ describe("resume routes", () => {
     expect(response.body.tailoredResumes[0]).toMatchObject({
       id: tailored._id,
       company: "Example",
+      application: {
+        id: "507f1f77bcf86cd799439014",
+        company: "Example",
+        jobTitle: "Dev",
+      },
+      sourceResume: {
+        fileName: "resume.pdf",
+      },
     });
     expect(response.body.tailoredResumes[0]).not.toHaveProperty("matchScore");
   });

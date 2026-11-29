@@ -46,7 +46,7 @@ MongoDB. The client calls the server's root URL directly; CORS allows only the c
 client/       React, Vite, Tailwind CSS, React Router
 server/       Express API, Mongoose models, middleware, and tests
 docs/         Product requirements, API contract, decisions, and tailoring specification
-fixtures/     Test fixtures added with their related feature
+shared/       Shared application-status constants
 ```
 
 ## Commands

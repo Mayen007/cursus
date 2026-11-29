@@ -36,7 +36,7 @@ IDs match the PRD. Work in the order below. Finish each step before the next.
 - [x] CV-1 Upload PDF or DOCX, extract text, show preview
 - [x] CV-2 Detect unreadable files
 - [x] CV-3 Replace the base CV while preserving prior source CV records
-- [~] CV-4 Saved-copy listing shows application and source CV; genuine tailored CVs await TAI-6
+- [x] CV-4 Saved-copy listing shows application and source CV; genuine tailored CVs await TAI-6
 - [x] Client: CV manager uses authenticated file processing and persisted text
 - Exit: PDF and DOCX upload tests verify extracted text. An image-only PDF shows a clear message.
 

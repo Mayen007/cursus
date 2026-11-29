@@ -115,6 +115,29 @@ describe("tailoring routes", () => {
     expect(response.status).toBe(409);
   });
 
+  it.each(["Python backend developer", "Docker container platform"])(
+    "returns an empty analysis and does not store unsupported advert: %s",
+    async (jobDescription) => {
+      mockApplicationFindOne.mockResolvedValue(application);
+      mockResumeFindOne.mockResolvedValue(baseResume);
+
+      const response = await authorized("post", "/api/tailoring/analyze").send({
+        applicationId,
+        jobDescription,
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body.analysis).toMatchObject({
+        score: null,
+        recommendationId: null,
+        keywords: [],
+        matchedKeywords: [],
+        missingKeywords: [],
+      });
+      expect(mockRecommendationCreate).not.toHaveBeenCalled();
+    }
+  );
+
   it("saves the base CV text unchanged and links it to the analysis", async () => {
     mockRecommendationFindOne.mockResolvedValue(recommendation);
     mockResumeFindOne.mockResolvedValue(baseResume);

@@ -12,10 +12,19 @@ function TailoredResumeRow({ onDelete, resume }) {
   return (
     <li className="grid gap-3 border-b border-slate/15 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
-        <p className="font-mono text-xs font-medium">{resume.company}</p>
-        <p className="mt-1 break-words text-xs leading-5 text-slate">{resume.jobTitle}</p>
+        <p className="font-mono text-xs font-medium">{resume.fileName}</p>
+        {resume.application ? (
+          <p className="mt-1 break-words text-xs leading-5 text-slate">
+            {resume.application.company} — {resume.application.jobTitle}
+          </p>
+        ) : (
+          <p className="mt-1 break-words text-xs leading-5 text-slate">
+            Application no longer available
+          </p>
+        )}
         <p className="mt-1 text-[10px] text-slate">
-          Based on {resume.baseResume || "base CV"} · {formatDate(resume.createdAt)}
+          Source CV: {resume.sourceResume?.fileName || resume.baseResume || "Base CV"} ·{" "}
+          {formatDate(resume.createdAt)}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">

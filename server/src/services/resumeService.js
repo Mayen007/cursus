@@ -74,23 +74,36 @@ async function extractText(file) {
 }
 
 function serializeResume(resume) {
+  const sourceResumeId =
+    resume.tailoredFromResumeId?._id?.toString() ||
+    resume.tailoredFromResumeId?.toString() ||
+    null;
+  const sourceResumeFileName =
+    resume.tailoredFromResumeId?.fileName ||
+    null;
+
   return {
     id: resume._id.toString(),
     fileName: resume.fileName,
     extractedText: resume.extractedText,
     isBaseResume: resume.isBaseResume,
-    tailoredFromResumeId: resume.tailoredFromResumeId?.toString() || null,
+    tailoredFromResumeId: sourceResumeId,
     applicationId:
       resume.applicationId?._id?.toString() || resume.applicationId?.toString() || null,
     application: resume.applicationId?.companyName
       ? {
+          id: resume.applicationId._id?.toString() || resume.applicationId.toString(),
           company: resume.applicationId.companyName,
           jobTitle: resume.applicationId.jobTitle,
         }
       : null,
     company: resume.applicationId?.companyName || "",
     jobTitle: resume.applicationId?.jobTitle || "",
-    baseResume: resume.tailoredFromResumeId?.fileName || null,
+    sourceResumeId,
+    sourceResume: sourceResumeFileName
+      ? { id: sourceResumeId, fileName: sourceResumeFileName }
+      : null,
+    baseResume: sourceResumeFileName,
     createdAt: resume.createdAt,
     updatedAt: resume.updatedAt,
   };

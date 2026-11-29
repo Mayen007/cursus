@@ -23,8 +23,8 @@ Student and junior developers in Kenya apply to many jobs on many platforms. The
 The target product is a web application joining a job application tracker and a CV tailoring
 tool. The implemented system tracks applications, accepts a base CV, compares it with a job
 description, and shows a deterministic match score and missing keywords. Saving the result
-currently creates an unchanged CV snapshot linked to the application and source CV; it does not
-generate a rewritten tailored CV.
+creates a tailored copy linked to the application and source CV after missing-keyword
+recommendations are reviewed.
 
 ### 1.4 Product name
 
@@ -212,7 +212,7 @@ Score bands use the brand colors: 0 to 49 is Gap, 50 to 74 is Score, 75 to 100 i
 Every query must filter by `userId`. The original uploaded file is not stored. The system keeps only the extracted text.
 
 In the current implementation, a recommendation record is created for a successful analysis, not
-for each saved CV. Saving an analysis snapshot creates a separate resume record.
+for each saved CV. Saving a reviewed analysis creates a separate tailored resume record.
 
 ## 8. API
 
@@ -272,7 +272,7 @@ The system has three tiers: presentation, application, and data.
 | Presentation | React, Vite, Tailwind CSS, React Router                                  |
 | Application  | Node.js, Express, JWT, bcrypt                                            |
 | Data         | MongoDB, Mongoose                                                        |
-| AI           | No external AI provider is integrated; provider selection is still open. |
+| AI           | Optional OpenAI-compatible provider; deterministic local tailoring is the fallback. |
 | File parsing | `pdf-parse` for PDF; `fflate` and `@xmldom/xmldom` for DOCX.             |
 
 The repository is one monorepo with `client/` and `server/` folders. The scaffold is complete.

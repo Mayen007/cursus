@@ -23,7 +23,11 @@ router.post(
   "/save",
   asyncHandler(async (req, res) => {
     res.status(201).json({
-      resume: await saveAnalyzedResume(req.userId, req.body?.recommendationId),
+      resume: await saveAnalyzedResume(
+        req.userId,
+        req.body?.recommendationId,
+        req.body?.decisions
+      ),
     });
   })
 );

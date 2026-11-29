@@ -7,8 +7,8 @@
 - The initial health endpoint is independent of MongoDB so it can report application liveness.
   The server startup itself requires a configured MongoDB URI.
 - PDF and DOCX extraction are implemented with `pdf-parse`, `fflate`, and `@xmldom/xmldom`.
-- No AI provider is integrated. Tailoring currently uses a fixed server-side keyword catalog and
-  saves an unchanged CV snapshot; provider selection and actual rewriting remain future work.
+- Tailoring uses a fixed server-side keyword catalog and supports an optional OpenAI-compatible
+  provider. Without provider credentials it creates a deterministic local tailored copy.
 
 ## Collection schema alignment
 
@@ -30,6 +30,7 @@
 - Existing scrypt hashes and hashes from the earlier SHA-256-prehashed bcrypt implementation remain
   verifiable. Compatible passwords are upgraded to direct bcrypt hashes after successful login;
   passwords exceeding 72 UTF-8 bytes retain their existing hash until the user changes the password.
-- The save endpoint stores an unchanged analysis snapshot, not a rewritten CV. An AI provider,
-  personal-data redaction before any external call, and per-suggestion confirmation remain
-  unimplemented.
+- The save endpoint requires a decision for every missing keyword and creates a linked tailored
+  copy. External rewriting uses an OpenAI-compatible API only when `AI_API_KEY` is configured;
+  deterministic local tailoring is used otherwise. Personal contact details are redacted before
+  external calls, and generated catalog keywords are checked against the base CV.

@@ -45,19 +45,19 @@ IDs match the PRD. Work in the order below. Finish each step before the next.
 - [x] TAI-1 to TAI-3 Keywords, normalization, score (server-side deterministic scoring)
 - [x] Client: analysis uses the saved base CV and application description
 - [x] Client: recommendations with reasons and job-description source lines
-- [ ] TAI-6 Generate and save a genuinely tailored CV linked to the application (currently saves an unchanged analysis snapshot)
-- [ ] TAI-7 User-confirmed recommendations before rewriting
+- [x] TAI-6 Generate and save a genuinely tailored CV linked to the application
+- [x] TAI-7 User-confirmed recommendations before rewriting
 - [x] TAI-8 Deterministic analysis works without an AI service
-- [ ] TAI-9 Remove personal data before AI calls
-- Exit: deterministic keyword extraction and scoring are covered by tests. No AI service is
-  integrated; the core analysis runs locally on the server without an AI dependency.
+- [x] TAI-9 Remove personal data before AI calls
+- Exit: deterministic keyword extraction and scoring are covered by tests. AI rewriting is
+  optional and the core analysis runs locally on the server without an AI dependency.
 
 ## Step 6. Dashboard and reminders
 
 - [x] Client: dashboard totals and status counts from authenticated records
 - [x] Client: follow-ups due in 7 days and overdue follow-ups
 - [x] DSH-1 and DSH-2: live application counts and follow-ups
-- [~] DSH-3: latest applications are live; the CV list currently contains unchanged analysis snapshots
+- [~] DSH-3: latest applications are live; the CV list contains linked generated copies
 
 ## Step 7. P1 items and quality
 
@@ -76,7 +76,7 @@ IDs match the PRD. Work in the order below. Finish each step before the next.
 
 ## Step 8. Testing and evaluation
 
-- [x] MongoDB-backed system test is implemented for registration, application tracking, DOCX upload, analysis, and saving an unchanged snapshot. Run `npm run test:system -w server` with a disposable `TEST_MONGODB_URI`; generated rewriting is not covered because TAI-6 and TAI-7 are not implemented.
+- [x] MongoDB-backed system test is implemented for registration, application tracking, DOCX upload, analysis, recommendation review, and saving a tailored copy. Run `npm run test:system -w server` with a disposable `TEST_MONGODB_URI`.
 - [ ] User acceptance test and SUS questionnaire
 - [ ] Record results for the report
 

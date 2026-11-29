@@ -49,6 +49,8 @@ const recommendation = {
   applicationId,
   resumeId,
   matchScore: 67,
+  missingKeywords: [{ keyword: "Node.js" }],
+  recommendations: [{ keyword: "Node.js", reason: "Missing Node.js" }],
 };
 
 function authorized(method, path) {
@@ -138,7 +140,7 @@ describe("tailoring routes", () => {
     }
   );
 
-  it("saves the base CV text unchanged and links it to the analysis", async () => {
+  it("generates a linked CV copy after recommendation decisions and links it to the analysis", async () => {
     mockRecommendationFindOne.mockResolvedValue(recommendation);
     mockResumeFindOne.mockResolvedValue(baseResume);
     mockApplicationFindOne.mockResolvedValue(application);
@@ -149,18 +151,36 @@ describe("tailoring routes", () => {
       createdAt: new Date("2026-10-13T00:00:00.000Z"),
     });
 
-    const response = await authorized("post", "/api/tailoring/save").send({ recommendationId });
+    const response = await authorized("post", "/api/tailoring/save").send({
+      recommendationId,
+      decisions: [{ keyword: "Node.js", accepted: false }],
+    });
 
     expect(response.status).toBe(201);
     expect(mockRecommendationFindOne).toHaveBeenCalledWith({ _id: recommendationId, userId });
     expect(mockResumeCreate).toHaveBeenCalledWith({
       userId,
       fileName: "base.pdf - Example",
-      extractedText: baseResume.extractedText,
+      extractedText: expect.stringContaining(baseResume.extractedText),
       isBaseResume: false,
       tailoredFromResumeId: resumeId,
       applicationId,
     });
     expect(response.body.resume.extractedText).toBe(baseResume.extractedText);
+  });
+
+  it("requires a decision for every missing keyword before saving", async () => {
+    mockRecommendationFindOne.mockResolvedValue(recommendation);
+
+    const response = await authorized("post", "/api/tailoring/save").send({
+      recommendationId,
+      decisions: [],
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe(
+      "Review every missing-keyword recommendation before saving."
+    );
+    expect(mockResumeCreate).not.toHaveBeenCalled();
   });
 });

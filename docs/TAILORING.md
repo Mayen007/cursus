@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-Tailoring is deterministic and does not call an AI service. The server requires an application
+Tailoring scoring is deterministic and does not require an AI service. The server requires an application
 owned by the signed-in user and a saved base CV. It analyzes the application's saved job
 description, or a non-empty replacement supplied with the request.
 
@@ -25,19 +25,24 @@ score and recommendation ID are `null`; no analysis record is created. Otherwise
 stores a recommendation/analysis record containing the score, missing keywords, and explanatory
 text.
 
-The client displays the results and lets the user save the analysis. Saving creates a CV record
-containing the unchanged base-CV text, linked to the analysis's application and source CV. It is
-an analysis snapshot, not a rewritten or genuinely tailored CV. The resume library and dashboard
-label it as an unchanged snapshot. There are no generated rewrites or user-confirmed edits.
+The client displays the results and requires the user to review each missing-keyword
+recommendation before saving. Saving creates a tailored CV record linked to the analysis,
+application, and source CV.
 
-The server stores extracted CV text, not the uploaded file. It makes no third-party AI calls, so
-no CV text or personal details are currently sent to an AI provider. The PDF/DOCX upload limits
-and extraction behavior are documented in [API.md](./API.md).
+When `AI_API_KEY` is configured, an OpenAI-compatible endpoint (`AI_API_URL`) rewrites redacted
+CV text with `AI_MODEL`. The provider is instructed never to add facts or skills outside the base
+CV, and the server rejects generated text that introduces a catalog skill absent from the source.
+Without an API key, the server creates a deterministic tailored positioning section from matching
+skills already found in the base CV.
 
-## Target behavior not implemented
+The server stores extracted CV text, not the uploaded file. Before external AI requests, it
+redacts a likely name in the first CV line, email addresses, phone numbers, street and labeled
+addresses, labeled contact fields, and web links from the CV, role title, and job description.
+Generated output is redacted again before storage. The PDF/DOCX upload limits and extraction
+behavior are documented in [API.md](./API.md).
 
-The product requirements describe a future rewrite flow. It must not add skills or experience
-that the user cannot substantiate, should let the user review and confirm suggestions, and should
-remove personal details before any external AI request. These are not current system guarantees:
-AI integration, personal-data redaction, rewrite generation, and per-suggestion confirmation have
-not been implemented. Track delivery status in [ROADMAP.md](./ROADMAP.md).
+## Provider configuration
+
+Set `AI_API_KEY` to enable external rewriting. `AI_API_URL` defaults to the OpenAI chat
+completions endpoint and `AI_MODEL` defaults to `gpt-4o-mini`. Track provider and deployment
+status in [ROADMAP.md](./ROADMAP.md).

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Application, Recommendation, Resume } from "../models/index.js";
+import { generateTailoredCv } from "./aiTailoringService.js";
 
 const KEYWORD_CATALOG = [
   { label: "JavaScript", aliases: ["JavaScript", "JS"] },
@@ -133,6 +134,8 @@ export async function analyzeTailoring(userId, input) {
       recommendations: analysis.missingKeywords.map((keyword) => ({
         keyword: keyword.label,
         reason: `Job description line ${keyword.lineNumber}: ${keyword.sourceLine}`,
+        suggestedText: `Confirm only if this experience is already supported in the base CV; do not invent it.`,
+        accepted: false,
       })),
     });
     recommendationId = recommendation._id.toString();
@@ -150,10 +153,30 @@ export async function analyzeTailoring(userId, input) {
   };
 }
 
-export async function saveAnalyzedResume(userId, recommendationId) {
+export async function saveAnalyzedResume(userId, recommendationId, decisions = []) {
   validateObjectId(recommendationId, "Analysis");
   const recommendation = await Recommendation.findOne({ _id: recommendationId, userId });
   if (!recommendation) throw createError(404, "Analysis not found.");
+
+  if (!Array.isArray(decisions)) {
+    throw createError(400, "Recommendation decisions must be a list.");
+  }
+
+  const missingKeywordLabels = (recommendation.missingKeywords || []).map(({ keyword }) => keyword);
+  const uniqueDecisions = new Map(
+    decisions.map((decision) => [decision?.keyword, decision])
+  );
+  for (const decision of uniqueDecisions.values()) {
+    if (!missingKeywordLabels.includes(decision?.keyword) || typeof decision.accepted !== "boolean") {
+      throw createError(400, "Each decision must match a missing keyword.");
+    }
+  }
+  const missingDecisionLabels = missingKeywordLabels.filter((label) =>
+    uniqueDecisions.has(label)
+  );
+  if (missingKeywordLabels.length !== missingDecisionLabels.length) {
+    throw createError(400, "Review every missing-keyword recommendation before saving.");
+  }
 
   const baseResume = await Resume.findOne({
     _id: recommendation.resumeId,
@@ -168,10 +191,27 @@ export async function saveAnalyzedResume(userId, recommendationId) {
   });
   if (!application) throw createError(404, "Application not found.");
 
+  const confirmedRecommendations = (recommendation.recommendations || []).map((item) => {
+    const plainItem = typeof item.toObject === "function" ? item.toObject() : item;
+    return {
+      ...plainItem,
+      accepted: Boolean(uniqueDecisions.get(plainItem.keyword)?.accepted),
+    };
+  });
+  recommendation.recommendations = confirmedRecommendations;
+  if (typeof recommendation.save === "function") await recommendation.save();
+
+  const matchAnalysis = analyzeResumeMatch(baseResume.extractedText, application.jobDescription || "");
+  const tailoredText = await generateTailoredCv({
+    cvText: baseResume.extractedText,
+    jobTitle: application.jobTitle,
+    jobDescription: application.jobDescription,
+    matchedKeywords: matchAnalysis.matchedKeywords,
+  });
   const resume = await Resume.create({
     userId,
     fileName: `${baseResume.fileName} - ${application.companyName}`,
-    extractedText: baseResume.extractedText,
+    extractedText: tailoredText,
     isBaseResume: false,
     tailoredFromResumeId: baseResume._id,
     applicationId: application._id,

@@ -101,7 +101,10 @@ describe.skipIf(!TEST_MONGODB_URI)("MongoDB-backed workspace flow", () => {
     const savedCopy = await request(app)
       .post("/api/tailoring/save")
       .set("Authorization", `Bearer ${account.token}`)
-      .send({ recommendationId: analysis.body.analysis.recommendationId });
+      .send({
+        recommendationId: analysis.body.analysis.recommendationId,
+        decisions: [{ keyword: "TypeScript", accepted: false }],
+      });
 
     expect(savedCopy.status).toBe(201);
     expect(savedCopy.body.resume.extractedText).toBe(resumeText);

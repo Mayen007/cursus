@@ -11,4 +11,7 @@ export const env = {
   clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
   mongoUri: process.env.MONGODB_URI || "",
   jwtSecret: process.env.JWT_SECRET || "",
+  aiApiKey: process.env.AI_API_KEY || "",
+  aiApiUrl: process.env.AI_API_URL || "https://api.openai.com/v1/chat/completions",
+  aiModel: process.env.AI_MODEL || "gpt-4o-mini",
 };

@@ -8,10 +8,10 @@ export async function analyzeTailoring(applicationId, jobDescription) {
   return result.analysis;
 }
 
-export async function saveAnalyzedResume(recommendationId) {
+export async function saveAnalyzedResume(recommendationId, decisions) {
   const result = await apiRequest("/tailoring/save", {
     method: "POST",
-    body: { recommendationId },
+    body: { recommendationId, decisions },
   });
   return result.resume;
 }

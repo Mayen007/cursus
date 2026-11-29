@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 function getScoreBand(score) {
   if (score >= 75) return { label: "Match", color: "text-match" };
   if (score >= 50) return { label: "Score", color: "text-score" };
@@ -48,6 +50,8 @@ function ScoreSummary({ score }) {
 }
 
 export default function AnalysisResults({ isSaving, onSave, result, savedResume }) {
+  const [decisions, setDecisions] = useState({});
+
   if (!result) {
     return (
       <section aria-label="Analysis results" className="border border-dashed border-slate/30 p-5">
@@ -71,6 +75,27 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
     );
   }
 
+  const allRecommendationsReviewed = result.missingKeywords.every(
+    (keyword) => typeof decisions[keyword.label] === "boolean"
+  );
+  const reviewedRecommendationCount = result.missingKeywords.filter(
+    (keyword) => typeof decisions[keyword.label] === "boolean"
+  ).length;
+
+  function updateDecision(keyword, accepted) {
+    setDecisions((current) => ({ ...current, [keyword]: accepted }));
+  }
+
+  function saveWithDecisions() {
+    onSave(
+      result.recommendationId,
+      result.missingKeywords.map((keyword) => ({
+        keyword: keyword.label,
+        accepted: decisions[keyword.label],
+      }))
+    );
+  }
+
   const matchedLabels = new Set(result.matchedKeywords.map(({ label }) => label));
 
   return (
@@ -85,7 +110,6 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
         This score is calculated on the server from your saved CV text. Your CV is not sent to an AI
         service.
       </div>
-
       <section aria-labelledby="keyword-diff-heading">
         <h2 className="font-mono text-lg font-semibold" id="keyword-diff-heading">
           Keyword diff
@@ -120,6 +144,28 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
                   Add it only if your actual experience supports it. Do not claim a skill you do not
                   have.
                 </p>
+                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`Decision for ${keyword.label}`}>
+                  <button
+                    aria-pressed={decisions[keyword.label] === true}
+                    className={`min-h-11 border px-3 font-mono text-[10px] ${
+                      decisions[keyword.label] === true ? "border-match bg-match text-paper" : "border-slate/30"
+                    }`}
+                    onClick={() => updateDecision(keyword.label, true)}
+                    type="button"
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    aria-pressed={decisions[keyword.label] === false}
+                    className={`min-h-11 border px-3 font-mono text-[10px] ${
+                      decisions[keyword.label] === false ? "border-gap bg-gap text-paper" : "border-slate/30"
+                    }`}
+                    onClick={() => updateDecision(keyword.label, false)}
+                    type="button"
+                  >
+                    Reject
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -130,26 +176,29 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
         )}
       </section>
       {result.recommendationId && (
-        <section className="border-t border-slate/20 pt-4">
-          <p className="text-xs leading-5 text-slate">
-            Saving keeps an unchanged copy of your base CV with this analysis. No skills or
-            experience are added automatically.
-          </p>
+        <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 border border-slate/20 bg-surface p-4 shadow-lg">
+          <div className="text-xs leading-5 text-slate">
+            {savedResume
+              ? `Saved ${savedResume.fileName}.`
+              : result.missingKeywords.length
+                ? `Reviewed ${reviewedRecommendationCount} of ${result.missingKeywords.length} recommendations.`
+                : "Your tailored CV copy is ready to save."}
+          </div>
           {savedResume ? (
-            <p className="mt-3 text-xs text-match" role="status">
-              Saved {savedResume.fileName}.
-            </p>
+            <span className="font-mono text-xs text-match" role="status">
+              Saved
+            </span>
           ) : (
             <button
-              className="mt-3 min-h-11 bg-score px-4 font-mono text-xs font-medium disabled:opacity-60"
-              disabled={isSaving}
-              onClick={() => onSave(result.recommendationId)}
+              className="min-h-11 bg-score px-4 font-mono text-xs font-medium disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isSaving || !allRecommendationsReviewed}
+              onClick={saveWithDecisions}
               type="button"
             >
-              {isSaving ? "Saving..." : "Save analyzed CV copy"}
+              {isSaving ? "Saving..." : "Save tailored CV"}
             </button>
           )}
-        </section>
+        </div>
       )}
     </section>
   );

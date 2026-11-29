@@ -54,11 +54,11 @@ export default function TailoringPage() {
     }
   }
 
-  async function handleSave(recommendationId) {
+  async function handleSave(recommendationId, decisions) {
     setIsSaving(true);
     setError("");
     try {
-      const resume = await saveAnalyzedResume(recommendationId);
+      const resume = await saveAnalyzedResume(recommendationId, decisions);
       setSavedResume(resume);
     } catch (requestError) {
       setError(requestError.message);
@@ -125,6 +125,7 @@ export default function TailoringPage() {
             </div>
             <AnalysisResults
               isSaving={isSaving}
+              key={result?.recommendationId || "no-analysis"}
               onSave={handleSave}
               result={result}
               savedResume={savedResume}

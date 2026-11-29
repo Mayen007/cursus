@@ -58,7 +58,7 @@ export default function ResumeLibraryPage() {
             </p>
             <h1 className="mt-2 font-mono text-3xl font-semibold sm:text-4xl">Your CVs</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate">
-              Keep a base CV and review saved analysis snapshots beside their applications.
+              Keep a base CV and review tailored copies beside their applications.
             </p>
           </div>
           <Link

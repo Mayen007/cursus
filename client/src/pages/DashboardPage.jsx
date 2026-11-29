@@ -178,7 +178,7 @@ function RecentTailoredResumes({ resumes }) {
         </ul>
       ) : (
         <p className="py-5 text-xs leading-5 text-slate">
-          No saved CV copies yet. Analyze a CV to save an unchanged snapshot here.
+          No saved CV copies yet. Analyze a CV and review recommendations to save a tailored copy here.
         </p>
       )}
     </section>

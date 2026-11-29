@@ -61,7 +61,7 @@ export default function TailoredResumeList({ onDelete, resumes }) {
           Saved CV copies
         </h2>
         <p className="mt-2 text-xs leading-5 text-slate">
-          Each unchanged snapshot stays linked to its analysis, application, and source CV.
+          Each tailored copy stays linked to its analysis, application, and source CV.
         </p>
       </div>
       <ul aria-label="Saved CV copies" className="mt-1">

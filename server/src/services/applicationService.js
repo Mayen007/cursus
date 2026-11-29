@@ -71,6 +71,7 @@ function validateApplicationId(id) {
   }
 }
 
+// Converts a mongoose application document into a plain object that the API can safely send to the client
 export function serializeApplication(application) {
   return {
     id: application._id.toString(),

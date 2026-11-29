@@ -71,7 +71,6 @@ const applicationSchema = new mongoose.Schema({
     type: Date,
     default: null,
   },
-  // Intentional proposal addition: keep status changes here for APP-6.
   statusHistory: {
     type: [statusHistorySchema],
     default: () => [{ toStatus: DEFAULT_APPLICATION_STATUS }],

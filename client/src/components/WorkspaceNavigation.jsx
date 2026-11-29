@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { APP_NAME } from "../config/app.js";
+import BrandLogo from "./BrandLogo.jsx";
 import { clearSession } from "../lib/auth.js";
 
 const WORKSPACE_LINKS = [
@@ -20,10 +21,10 @@ export default function WorkspaceNavigation() {
     <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between border-b border-slate/25 pb-3 sm:pb-4">
       <Link
         aria-label={`${APP_NAME} home`}
-        className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest"
+        className="inline-flex min-h-11 items-center"
         to="/"
       >
-        {APP_NAME.toLowerCase()}
+        <BrandLogo />
       </Link>
       <button
         aria-controls="workspace-navigation-links"

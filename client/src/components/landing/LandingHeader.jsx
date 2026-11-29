@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { APP_NAME } from "../../config/app.js";
+import BrandLogo from "../BrandLogo.jsx";
 
 const SECTION_LINKS = [
   { href: "#how-it-works", label: "How it works" },
@@ -23,11 +24,10 @@ export default function LandingHeader({ isAuthenticated }) {
     <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
       <Link
         aria-label={`${APP_NAME} home`}
-        className="inline-flex min-h-11 items-center gap-2 font-mono text-sm text-ink"
+        className="inline-flex min-h-11 items-center"
         to="/"
       >
-        <span aria-hidden="true" className="h-2 w-2 bg-score" />
-        {APP_NAME.toLowerCase()}
+        <BrandLogo />
       </Link>
       <nav aria-label="Main navigation" className="flex items-center gap-3 sm:gap-6">
         <SectionLinks className="hidden items-center gap-6 sm:flex" />

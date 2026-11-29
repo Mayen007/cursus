@@ -1,12 +1,13 @@
 import { Link } from "react-router";
 import { APP_NAME } from "../../config/app.js";
+import BrandLogo from "../BrandLogo.jsx";
 
 export default function LandingFooter({ isAuthenticated }) {
   return (
     <footer className="border-t border-paper/25 bg-ink px-5 py-5 text-paper/65 sm:px-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-        <Link aria-label={`${APP_NAME} home`} className="font-mono text-xs text-paper" to="/">
-          <span className="text-score">●</span> {APP_NAME.toLowerCase()}
+        <Link aria-label={`${APP_NAME} home`} className="inline-flex min-h-11 items-center" to="/">
+          <BrandLogo inverse />
         </Link>
         <nav
           aria-label="Footer navigation"

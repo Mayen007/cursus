@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { APP_NAME } from "../config/app.js";
+import BrandLogo from "./BrandLogo.jsx";
 
 export default function AuthFormFrame({
   alternateLabel,
@@ -11,11 +11,10 @@ export default function AuthFormFrame({
   return (
     <div className="w-full max-w-[440px]">
       <Link
-        className="inline-flex items-center gap-2 font-mono text-xs text-ink focus-visible:outline-ink"
+        className="inline-flex min-h-11 items-center focus-visible:outline-ink"
         to="/login"
       >
-        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-score" />
-        {APP_NAME.toLowerCase()}
+        <BrandLogo />
       </Link>
 
       <header className="mt-8">

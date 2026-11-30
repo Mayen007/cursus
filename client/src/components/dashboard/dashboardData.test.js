@@ -1,8 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getDashboardData } from "./dashboardData.js";
+import { formatDashboardDate, getDashboardData } from "./dashboardData.js";
 
 const TODAY = new Date(2026, 9, 12);
+const DATE_FORMAT_OPTIONS = { day: "numeric", month: "short", year: "numeric" };
+
+test("formats date-only values and ISO timestamps without throwing", () => {
+  const expectedTimestamp = new Intl.DateTimeFormat("en-KE", DATE_FORMAT_OPTIONS).format(
+    new Date("2026-10-13T00:00:00.000Z")
+  );
+
+  assert.equal(formatDashboardDate("2026-10-13T00:00:00.000Z"), expectedTimestamp);
+  assert.equal(
+    formatDashboardDate("2026-10-13"),
+    new Intl.DateTimeFormat("en-KE", DATE_FORMAT_OPTIONS).format(new Date("2026-10-13T00:00:00"))
+  );
+});
+
+test("returns a visible placeholder for an invalid dashboard date", () => {
+  assert.equal(formatDashboardDate("not-a-date"), "Date unavailable");
+});
 
 function createApplication(id, overrides = {}) {
   return {

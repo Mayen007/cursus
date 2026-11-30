@@ -58,8 +58,10 @@ export default function ApplicationsPage() {
           ? current.map((item) => (item.id === saved.id ? saved : item))
           : [saved, ...current]
       );
-      setSelectedStatus(saved.status);
-      setStatusFilter(saved.status);
+      if (!editingApplication) {
+        setSelectedStatus(saved.status);
+        setStatusFilter(saved.status);
+      }
       setIsDialogOpen(false);
       setEditingApplication(null);
     } catch (requestError) {
@@ -94,8 +96,6 @@ export default function ApplicationsPage() {
       setApplications((current) =>
         current.map((application) => (application.id === updated.id ? updated : application))
       );
-      setSelectedStatus(status);
-      setStatusFilter(status);
     } catch (requestError) {
       setError(requestError.message);
     }

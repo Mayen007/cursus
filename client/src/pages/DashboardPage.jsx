@@ -1,17 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { getDashboardData } from "../components/dashboard/dashboardData.js";
+import {
+  formatDashboardDate,
+  getDashboardData,
+} from "../components/dashboard/dashboardData.js";
 import WorkspaceNavigation from "../components/WorkspaceNavigation.jsx";
 import { getApplications } from "../lib/applicationApi.js";
 import { getResumes } from "../lib/resumeApi.js";
-
-function formatDate(date) {
-  return new Intl.DateTimeFormat("en-KE", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(`${date}T00:00:00`));
-}
 
 function getFollowUpLabel(daysUntilFollowUp) {
   if (daysUntilFollowUp < 0) {
@@ -81,7 +76,7 @@ function FollowUpList({ followUps, overdueFollowUps, upcomingFollowUps }) {
                     {getFollowUpLabel(application.daysUntilFollowUp)}
                   </p>
                   <p className="mt-1 text-[10px] text-slate">
-                    {formatDate(application.followUpDate)}
+                    {formatDashboardDate(application.followUpDate)}
                   </p>
                 </div>
               </li>
@@ -129,7 +124,9 @@ function RecentApplications({ applications }) {
               </div>
               <div className="text-left sm:text-right">
                 <p className="font-mono text-[10px]">{application.status}</p>
-                <p className="mt-1 text-[10px] text-slate">{formatDate(application.appliedDate)}</p>
+                <p className="mt-1 text-[10px] text-slate">
+                  {formatDashboardDate(application.appliedDate)}
+                </p>
               </div>
             </li>
           ))}
@@ -171,7 +168,9 @@ function RecentTailoredResumes({ resumes }) {
                 <p className="mt-1 break-words text-xs text-slate">{resume.jobTitle}</p>
               </div>
               <div className="text-left sm:text-right">
-                <p className="mt-1 text-[10px] text-slate">{formatDate(resume.createdAt)}</p>
+                <p className="mt-1 text-[10px] text-slate">
+                  {formatDashboardDate(resume.createdAt)}
+                </p>
               </div>
             </li>
           ))}

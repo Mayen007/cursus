@@ -6,6 +6,23 @@ const FOLLOW_UP_WINDOW_DAYS = 7;
 const CLOSED_STATUSES = new Set([APPLICATION_STATUS.OFFER, APPLICATION_STATUS.REJECTED]);
 const RECENT_ITEM_LIMIT = 5;
 
+export function formatDashboardDate(date) {
+  if (date === null || date === undefined || date === "") return "Date unavailable";
+
+  const dateValue =
+    typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? `${date}T00:00:00`
+      : date;
+  const parsedDate = new Date(dateValue);
+  if (Number.isNaN(parsedDate.getTime())) return "Date unavailable";
+
+  return new Intl.DateTimeFormat("en-KE", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(parsedDate);
+}
+
 function getLocalDayTimestamp(date) {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 }

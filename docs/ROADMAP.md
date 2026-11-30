@@ -9,7 +9,8 @@ IDs match the PRD. Work in the order below. Finish each step before the next.
 - [x] Monorepo with `client/` and `server/`
 - [x] Four Mongoose models
 - [x] Health route, error handler, security headers
-- [x] Lint, format, tests, CI
+- [x] Lint, format, and tests
+- [ ] CI workflow
 
 ## Step 2. Authentication
 
@@ -45,9 +46,10 @@ IDs match the PRD. Work in the order below. Finish each step before the next.
 - [x] TAI-1 to TAI-3 Keywords, normalization, score (server-side deterministic scoring)
 - [x] Client: analysis uses the saved base CV and application description
 - [x] Client: recommendations with reasons and job-description source lines
+- [x] TAI-4 and TAI-5: matched/missing keyword diff and recommendations
 - [x] TAI-6 Generate and save a genuinely tailored CV linked to the application
 - [x] TAI-7 User-confirmed recommendations before rewriting
-- [x] TAI-8 Deterministic analysis works without an AI service
+- [~] TAI-8 Deterministic analysis works without an AI service; the UI does not yet show an AI-off notice
 - [x] TAI-9 Remove personal data before AI calls
 - Exit: deterministic keyword extraction and scoring are covered by tests. AI rewriting is
   optional and the core analysis runs locally on the server without an AI dependency.
@@ -57,18 +59,20 @@ IDs match the PRD. Work in the order below. Finish each step before the next.
 - [x] Client: dashboard totals and status counts from authenticated records
 - [x] Client: follow-ups due in 7 days and overdue follow-ups
 - [x] DSH-1 and DSH-2: live application counts and follow-ups
-- [~] DSH-3: latest applications are live; the CV list contains linked generated copies
+- [x] DSH-3: last 5 applications and linked generated CV copies are live
 
 ## Step 7. P1 items and quality
 
 - [x] ACC-3 Edit profile and change password
 - [ ] ACC-4 Password reset
 - [x] ACC-5 Delete account and all owned data
-- [ ] APP-4, APP-5
-- [ ] CV-5, CV-6
+- [x] APP-4 Search and filter applications
+- [ ] APP-5 Duplicate application warning
+- [ ] CV-5 Copy or download a tailored CV
+- [x] CV-6 Delete a tailored CV
 - [ ] TAI-10, TAI-11
-- [ ] DSH-4
-- [ ] Fix WCAG contrast failures (Match, Gap, Score on Paper)
+- [ ] DSH-4 Summary reports and CSV export
+- [x] Fix WCAG text contrast failures (Match, Gap, and Score)
 - [x] Landing page from Figma
 - [x] Client: Settings, profile update, password change, and account deletion
 - [ ] Verify dark mode values against the Figma reference

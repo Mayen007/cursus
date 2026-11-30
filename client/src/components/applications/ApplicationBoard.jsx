@@ -46,6 +46,7 @@ export default function ApplicationBoard({
   onStatusChange,
   selectedStatus,
   setSelectedStatus,
+  setStatusFilter,
 }) {
   const cardProps = { onDelete, onEdit, onStatusChange };
 
@@ -56,6 +57,17 @@ export default function ApplicationBoard({
         className="grid grid-cols-2 gap-2 lg:hidden"
         role="group"
       >
+        <button
+          aria-pressed={selectedStatus === "All"}
+          className="min-h-11 border-l-2 border-slate px-3 text-left font-mono text-xs aria-pressed:bg-ink aria-pressed:text-paper"
+          onClick={() => {
+            setSelectedStatus("All");
+            setStatusFilter("All");
+          }}
+          type="button"
+        >
+          All <span className="ml-1">{applications.length}</span>
+        </button>
         {APPLICATION_STATUSES.map(({ id, label, color }) => {
           const count = applications.filter((application) => application.status === id).length;
           return (
@@ -63,7 +75,10 @@ export default function ApplicationBoard({
               aria-pressed={selectedStatus === id}
               className={`min-h-11 border-l-2 ${color} px-3 text-left font-mono text-xs aria-pressed:bg-ink aria-pressed:text-paper`}
               key={id}
-              onClick={() => setSelectedStatus(id)}
+              onClick={() => {
+                setSelectedStatus(id);
+                setStatusFilter(id);
+              }}
               type="button"
             >
               {label} <span className="ml-1">{count}</span>
@@ -73,15 +88,27 @@ export default function ApplicationBoard({
       </div>
 
       <div className="mt-5 lg:hidden">
-        {APPLICATION_STATUSES.filter(({ id }) => id === selectedStatus).map((status) => (
-          <ApplicationColumn
-            applications={applications.filter((application) => application.status === status.id)}
-            key={status.id}
-            onDrop={onStatusChange}
-            status={status}
-            {...cardProps}
-          />
-        ))}
+        {selectedStatus === "All" ? (
+          <section aria-label={`All applications: ${applications.length}`} className="min-w-0">
+            <ul className="space-y-3">
+              {applications.map((application) => (
+                <li key={application.id}>
+                  <ApplicationCard application={application} {...cardProps} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          APPLICATION_STATUSES.filter(({ id }) => id === selectedStatus).map((status) => (
+            <ApplicationColumn
+              applications={applications.filter((application) => application.status === status.id)}
+              key={status.id}
+              onDrop={onStatusChange}
+              status={status}
+              {...cardProps}
+            />
+          ))
+        )}
       </div>
 
       <div className="mt-5 hidden gap-4 lg:grid lg:grid-cols-4">

@@ -12,6 +12,8 @@ import {
 } from "../lib/applicationApi.js";
 import WorkspaceNavigation from "../components/WorkspaceNavigation.jsx";
 import { DEFAULT_APPLICATION_STATUS } from "../../../shared/applicationStatuses.js";
+import { APPLICATION_STATUSES } from "../components/applications/applicationsData.js";
+import { filterApplications } from "../components/applications/applicationsData.js";
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState([]);
@@ -20,6 +22,8 @@ export default function ApplicationsPage() {
   const [error, setError] = useState("");
   const [view, setView] = useState("board");
   const [selectedStatus, setSelectedStatus] = useState(DEFAULT_APPLICATION_STATUS);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [editingApplication, setEditingApplication] = useState(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [applicationToDelete, setApplicationToDelete] = useState(null);
@@ -55,6 +59,7 @@ export default function ApplicationsPage() {
           : [saved, ...current]
       );
       setSelectedStatus(saved.status);
+      setStatusFilter(saved.status);
       setIsDialogOpen(false);
       setEditingApplication(null);
     } catch (requestError) {
@@ -90,6 +95,7 @@ export default function ApplicationsPage() {
         current.map((application) => (application.id === updated.id ? updated : application))
       );
       setSelectedStatus(status);
+      setStatusFilter(status);
     } catch (requestError) {
       setError(requestError.message);
     }
@@ -99,6 +105,8 @@ export default function ApplicationsPage() {
     setEditingApplication(null);
     setIsDialogOpen(true);
   }
+
+  const filteredApplications = filterApplications(applications, searchTerm, statusFilter);
 
   return (
     <main className="min-h-screen bg-paper px-4 py-4 text-ink sm:px-8 sm:py-6">
@@ -125,7 +133,40 @@ export default function ApplicationsPage() {
         </div>
 
         <div className="mt-7 flex flex-col gap-3 border-y border-slate/20 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate">Applications are saved to your account.</p>
+          <div className="flex w-full flex-col gap-3 sm:max-w-2xl sm:flex-row">
+            <label className="w-full sm:max-w-xs">
+              <span className="sr-only">Search applications</span>
+              <input
+                autoComplete="off"
+                className="auth-input"
+                name="applicationSearch"
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search company or job title..."
+                type="search"
+                value={searchTerm}
+              />
+            </label>
+            <label className="w-full sm:max-w-44">
+              <span className="sr-only">Filter by status</span>
+              <select
+                className="auth-input"
+                name="statusFilter"
+                onChange={(event) => {
+                  const nextStatus = event.target.value;
+                  setStatusFilter(nextStatus);
+                  setSelectedStatus(nextStatus);
+                }}
+                value={statusFilter}
+              >
+                <option value="All">All statuses</option>
+                {APPLICATION_STATUSES.map(({ id, label }) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <div aria-label="Application view" className="flex gap-1" role="group">
             {[
               { id: "board", label: "Board" },
@@ -159,18 +200,19 @@ export default function ApplicationsPage() {
         {view === "board" ? (
           <div className="mt-5">
             <ApplicationBoard
-              applications={applications}
+              applications={filteredApplications}
               onDelete={setApplicationToDelete}
               onEdit={handleEdit}
               onStatusChange={handleStatusChange}
               selectedStatus={selectedStatus}
               setSelectedStatus={setSelectedStatus}
+              setStatusFilter={setStatusFilter}
             />
           </div>
         ) : (
           <section aria-label="All applications" className="mt-5">
             <ul className="space-y-3">
-              {applications.map((application) => (
+              {filteredApplications.map((application) => (
                 <li key={application.id}>
                   <ApplicationCard
                     application={application}
@@ -181,17 +223,21 @@ export default function ApplicationsPage() {
                 </li>
               ))}
             </ul>
-            {applications.length === 0 && (
+            {filteredApplications.length === 0 && (
               <p className="border border-dashed border-slate/25 px-4 py-8 text-sm text-slate">
-                No applications yet. Add one to start tracking your search.
+                {applications.length
+                  ? "No applications match your search and status filter."
+                  : "No applications yet. Add one to start tracking your search."}
               </p>
             )}
           </section>
         )}
 
-        {!isLoading && applications.length === 0 && view === "board" && (
+        {!isLoading && filteredApplications.length === 0 && view === "board" && (
           <p className="mt-4 text-xs text-slate">
-            No applications yet. Add one to start tracking your search.
+            {applications.length
+              ? "No applications match your search and status filter."
+              : "No applications yet. Add one to start tracking your search."}
           </p>
         )}
       </section>

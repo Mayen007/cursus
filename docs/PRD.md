@@ -181,8 +181,10 @@ extract keywords and suggest rewrites, but must not decide the score.
 7. The AI service suggests rewrites for lines that can include a missing keyword. The user accepts or rejects each one.
 8. The server saves the tailored CV, the score, and the recommendations.
 
-Steps involving AI, personal-data redaction, generated rewrites, and user confirmation are not
-implemented. Current keyword extraction uses the fixed catalog documented in `TAILORING.md`.
+The implemented flow uses deterministic keyword extraction and personal-data redaction. Optional
+OpenAI-compatible AI rewriting is available when `AI_API_KEY` is configured; otherwise, the
+server creates a local positioning section. Generated output is checked against the catalog
+skills and rejected if it adds one absent from the base CV. See `TAILORING.md` for current behavior.
 
 ### 6.3 Target score
 

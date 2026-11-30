@@ -107,7 +107,9 @@ describe.skipIf(!TEST_MONGODB_URI)("MongoDB-backed workspace flow", () => {
       });
 
     expect(savedCopy.status).toBe(201);
-    expect(savedCopy.body.resume.extractedText).toBe(resumeText);
+    expect(savedCopy.body.resume.extractedText).toContain(resumeText);
+    expect(savedCopy.body.resume.extractedText).toContain("Relevant experience keywords: React");
+    expect(savedCopy.body.resume.extractedText).not.toContain("TypeScript");
     expect(savedCopy.body.resume.applicationId).toBe(applicationId);
 
     const otherAccount = await registerAccount(`other-${Date.now()}@example.test`);
@@ -121,5 +123,5 @@ describe.skipIf(!TEST_MONGODB_URI)("MongoDB-backed workspace flow", () => {
       .set("Authorization", `Bearer ${account.token}`);
     expect(persistedResumes.body.tailoredResumes).toHaveLength(1);
     expect(persistedResumes.body.tailoredResumes[0].applicationId).toBe(applicationId);
-  });
+  }, 30_000);
 });

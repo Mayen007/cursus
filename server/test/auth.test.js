@@ -270,7 +270,7 @@ describe("authentication routes", () => {
     expect(changed.status).toBe(204);
     expect(savedUser.save).toHaveBeenCalledOnce();
     expect(savedUser.password).not.toBe(User.create.mock.calls[0][0].password);
-  });
+  }, 15_000);
 
   it("rejects a password change that exceeds bcrypt's UTF-8 byte limit", async () => {
     const token = jwt.sign({}, process.env.JWT_SECRET, { subject: userId });

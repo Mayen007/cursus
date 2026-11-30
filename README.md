@@ -17,7 +17,8 @@ npm install
 ```
 
 Copy `server/.env.example` to `server/.env` and set `MONGODB_URI` to your MongoDB connection
-string. The `CLIENT_ORIGIN` value must match the client URL. Copy `client/.env.example` to
+string. The `CLIENT_ORIGIN` value must match the client URL origin; the server normalizes a
+trailing slash. Copy `client/.env.example` to
 `client/.env` only if the server uses a different URL than `http://localhost:5000`; set
 `VITE_SERVER_URL` to the server's origin (for example, `https://api.example.com`).
 
@@ -39,6 +40,17 @@ npm run dev
 The server connects to MongoDB before it starts listening. The health endpoint does not query
 MongoDB. The client calls the server's root URL directly; CORS allows only the configured
 `CLIENT_ORIGIN`.
+
+## Hosted deployment
+
+For Netlify, use the repository root as the base directory, build with `npm ci && npm run build -w
+client`, and publish `client/dist`. The `client/public/_redirects` rule preserves React Router
+routes on direct navigation and refresh. Set `VITE_SERVER_URL` to the Render API origin.
+
+For Render, use the repository root as the root directory, build with `npm ci`, and start with
+`npm run start --workspace=@cursus/server`. Configure `MONGODB_URI`, `JWT_SECRET`, and
+`CLIENT_ORIGIN` in the service environment. Set `CLIENT_ORIGIN` to the Netlify site origin; do not
+include a path. Add `AI_API_KEY` only when external AI rewriting is intended.
 
 ## Project layout
 

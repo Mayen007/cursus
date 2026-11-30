@@ -1,5 +1,9 @@
 import "dotenv/config";
 
+export function normalizeClientOrigin(origin) {
+  return new URL(origin).origin;
+}
+
 const port = Number(process.env.PORT || 5000);
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -8,7 +12,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 export const env = {
   port,
-  clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+  clientOrigin: normalizeClientOrigin(process.env.CLIENT_ORIGIN || "http://localhost:5173"),
   mongoUri: process.env.MONGODB_URI || "",
   jwtSecret: process.env.JWT_SECRET || "",
   aiApiKey: process.env.AI_API_KEY || "",

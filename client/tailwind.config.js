@@ -10,6 +10,9 @@ export default {
         match: "rgb(var(--color-match) / <alpha-value>)",
         gap: "rgb(var(--color-gap) / <alpha-value>)",
         score: "rgb(var(--color-score) / <alpha-value>)",
+        "match-text": "rgb(var(--color-match-text) / <alpha-value>)",
+        "gap-text": "rgb(var(--color-gap-text) / <alpha-value>)",
+        "score-text": "rgb(var(--color-score-text) / <alpha-value>)",
         slate: "rgb(var(--color-slate) / <alpha-value>)",
       },
       fontFamily: {

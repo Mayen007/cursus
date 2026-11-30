@@ -18,8 +18,8 @@ function MatchPreview() {
     <div className="w-full max-w-[440px] border border-slate/20 bg-paper p-4 text-ink shadow-xl sm:p-6">
       <p className="font-mono text-[10px] text-slate">base-cv.pdf → junior-mern-developer</p>
       <ul className="mt-5 space-y-2">
-        <SkillRows label="+ Matched" skills={MATCHED_SKILLS} statusClass="text-match" />
-        <SkillRows label="- Missing" skills={MISSING_SKILLS} statusClass="text-gap" />
+        <SkillRows label="+ Matched" skills={MATCHED_SKILLS} statusClass="text-match-text" />
+        <SkillRows label="- Missing" skills={MISSING_SKILLS} statusClass="text-gap-text" />
       </ul>
       <div className="mt-5 border-t border-slate/20 pt-3">
         <div className="flex items-end justify-between gap-3">
@@ -28,7 +28,7 @@ function MatchPreview() {
             <br />
             13 / 18 weighted skills
           </p>
-          <p className="font-mono text-3xl font-semibold text-score">72</p>
+          <p className="font-mono text-3xl font-semibold text-score-text">72</p>
         </div>
         <div aria-hidden="true" className="mt-3 h-1 bg-slate/15">
           <div className="h-full w-[72%] bg-score" />
@@ -49,7 +49,7 @@ export default function LandingHero({ isAuthenticated }) {
           <h1 className="mt-5 max-w-2xl font-mono text-3xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
             Stop guessing.
             <br />
-            Start <span className="text-match">matching.</span>
+            Start <span className="text-match-text">matching.</span>
           </h1>
           <p className="mt-5 max-w-lg text-sm leading-6 text-paper/80 sm:text-base">
             Track every application and see which skills your CV is missing for each job. Free to

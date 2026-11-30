@@ -11,6 +11,9 @@
   --color-match: 45 190 139;
   --color-gap: 240 86 58;
   --color-score: 242 174 46;
+  --color-match-text: 22 107 82;
+  --color-gap-text: 180 35 24;
+  --color-score-text: 148 99 0;
   --color-slate: 75 95 98;
   color-scheme: light;
   font-family: "IBM Plex Sans", sans-serif;
@@ -31,6 +34,9 @@
   --color-match: 80 211 159;
   --color-gap: 255 121 99;
   --color-score: 242 174 46;
+  --color-match-text: 80 211 159;
+  --color-gap-text: 255 121 99;
+  --color-score-text: 242 174 46;
   --color-slate: 165 185 181;
   color-scheme: dark;
 }

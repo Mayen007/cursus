@@ -25,7 +25,7 @@ export default function WorkspacePage() {
         </button>
       </header>
       <section className="mx-auto max-w-5xl py-12 sm:py-16">
-        <p className="font-mono text-xs uppercase tracking-widest text-match">Workspace / ready</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-match-text">Workspace / ready</p>
         <h1 className="mt-5 font-mono text-3xl font-medium leading-tight sm:text-5xl">
           You’re signed in.
         </h1>

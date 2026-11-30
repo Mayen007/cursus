@@ -9,7 +9,7 @@ export default function LoginPage() {
           <h2 className="font-mono text-2xl font-semibold leading-[1.8]">
             Your job search,
             <br />
-            <span className="text-match">right where you left it.</span>
+            <span className="text-match-text">right where you left it.</span>
           </h2>
           <p className="mx-auto mt-3 max-w-xs text-xs leading-5 text-paper/65">
             Pick up your applications and review your CV matches.

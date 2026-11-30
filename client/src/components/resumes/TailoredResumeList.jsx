@@ -38,7 +38,7 @@ function TailoredResumeRow({ onDelete, resume }) {
             </Link>
           )}
           <button
-            className="inline-flex min-h-11 items-center px-2 font-mono text-[10px] text-gap underline underline-offset-4"
+            className="inline-flex min-h-11 items-center px-2 font-mono text-[10px] text-gap-text underline underline-offset-4"
             onClick={() => onDelete(resume)}
             type="button"
           >

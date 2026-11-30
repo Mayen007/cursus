@@ -76,7 +76,7 @@ function FollowUpList({ followUps, overdueFollowUps, upcomingFollowUps }) {
                   <p className="mt-1 break-words text-xs text-slate">{application.jobTitle}</p>
                 </div>
                 <div className="text-left sm:text-right">
-                  <p className={`font-mono text-[11px] ${isOverdue ? "text-gap" : "text-ink"}`}>
+                  <p className={`font-mono text-[11px] ${isOverdue ? "text-gap-text" : "text-ink"}`}>
                     {isOverdue ? "- " : ""}
                     {getFollowUpLabel(application.daysUntilFollowUp)}
                   </p>

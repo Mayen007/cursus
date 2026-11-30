@@ -11,7 +11,7 @@ function PrivacyChecklist() {
       <p className="text-paper/45"># privacy.md</p>
       {PRIVACY_PROMISES.map((promise) => (
         <p className="mt-2" key={promise}>
-          <span className="text-match">+</span> {promise}
+          <span className="text-match-text">+</span> {promise}
         </p>
       ))}
     </div>

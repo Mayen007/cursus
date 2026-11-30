@@ -124,7 +124,7 @@ export default function BaseResumeSection({ baseResume, onUpload }) {
                 : "Upload a CV to show extracted text"}
             </p>
           </div>
-          <span className="font-mono text-[10px] text-score">{baseResume ? "SAVED" : "EMPTY"}</span>
+          <span className="font-mono text-[10px] text-score-text">{baseResume ? "SAVED" : "EMPTY"}</span>
         </div>
         <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-[11px] leading-5 text-slate">
           {baseResume?.extractedText || "Your extracted CV text will appear here after upload."}

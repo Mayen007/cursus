@@ -333,7 +333,7 @@ export default function SettingsPage() {
                   />
                 </label>
                 <button
-                  className="min-h-11 border border-gap px-4 font-mono text-xs text-gap disabled:opacity-60"
+                  className="min-h-11 border border-gap px-4 font-mono text-xs text-gap-text disabled:opacity-60"
                   disabled={isSaving}
                   type="submit"
                 >

@@ -1,9 +1,9 @@
 import { useState } from "react";
 
 function getScoreBand(score) {
-  if (score >= 75) return { label: "Match", color: "text-match" };
-  if (score >= 50) return { label: "Score", color: "text-score" };
-  return { label: "Gap", color: "text-gap" };
+  if (score >= 75) return { label: "Match", color: "text-match-text" };
+  if (score >= 50) return { label: "Score", color: "text-score-text" };
+  return { label: "Gap", color: "text-gap-text" };
 }
 
 function KeywordRow({ keyword, isMatched }) {
@@ -148,7 +148,7 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
                   <button
                     aria-pressed={decisions[keyword.label] === true}
                     className={`min-h-11 border px-3 font-mono text-[10px] ${
-                      decisions[keyword.label] === true ? "border-match bg-match text-paper" : "border-slate/30"
+                      decisions[keyword.label] === true ? "border-match bg-match text-ink" : "border-slate/30"
                     }`}
                     onClick={() => updateDecision(keyword.label, true)}
                     type="button"
@@ -158,7 +158,7 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
                   <button
                     aria-pressed={decisions[keyword.label] === false}
                     className={`min-h-11 border px-3 font-mono text-[10px] ${
-                      decisions[keyword.label] === false ? "border-gap bg-gap text-paper" : "border-slate/30"
+                      decisions[keyword.label] === false ? "border-gap bg-gap text-ink" : "border-slate/30"
                     }`}
                     onClick={() => updateDecision(keyword.label, false)}
                     type="button"
@@ -185,7 +185,7 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
                 : "Your tailored CV copy is ready to save."}
           </div>
           {savedResume ? (
-            <span className="font-mono text-xs text-match" role="status">
+            <span className="font-mono text-xs text-match-text" role="status">
               Saved
             </span>
           ) : (

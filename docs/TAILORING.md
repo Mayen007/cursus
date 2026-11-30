@@ -32,6 +32,7 @@ application, and source CV.
 When `AI_API_KEY` is configured, an OpenAI-compatible endpoint (`AI_API_URL`) rewrites redacted
 CV text with `AI_MODEL`. The provider is instructed never to add facts or skills outside the base
 CV, and the server rejects generated text that introduces a catalog skill absent from the source.
+This FR7 guard covers only the eight catalog skills; it does not detect skills outside that catalog.
 Without an API key, the server creates a deterministic tailored positioning section from matching
 skills already found in the base CV.
 
@@ -46,3 +47,7 @@ behavior are documented in [API.md](./API.md).
 Set `AI_API_KEY` to enable external rewriting. `AI_API_URL` defaults to the OpenAI chat
 completions endpoint and `AI_MODEL` defaults to `gpt-4o-mini`. Track provider and deployment
 status in [ROADMAP.md](./ROADMAP.md).
+`AI_API_URL` and `AI_MODEL` may be set for Groq or any other OpenAI-compatible chat completions provider.
+
+The following requirements are not implemented: password reset (FR2), reports and CSV export
+(FR9) and email reminders (FR10).

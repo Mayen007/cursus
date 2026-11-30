@@ -102,7 +102,7 @@ export default function ApplicationCard({ application, onDelete, onEdit, onStatu
           </button>
           <button
             aria-label={`Delete ${application.company} application`}
-            className="min-h-11 px-2 font-mono text-[10px] text-gap underline underline-offset-4 hover:text-ink"
+            className="min-h-11 px-2 font-mono text-[10px] text-gap-text underline underline-offset-4 hover:text-ink"
             onClick={() => onDelete(application)}
             type="button"
           >

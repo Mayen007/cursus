@@ -107,8 +107,35 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
       )}
       <ScoreSummary score={result.score} />
       <div className="border-l-2 border-score bg-surface px-4 py-3 text-xs leading-5 text-slate">
-        This score is calculated on the server from your saved CV text. Your CV is not sent to an AI
-        service.
+        {result.tailoringMode === "external" ? (
+          <>
+            <p className="font-medium text-ink">External AI rewriting is configured.</p>
+            <p className="mt-1">
+              Keyword analysis and scoring run on this server. When you save, redacted CV text, the
+              role title, and the job description are sent to the configured external provider.
+              Before sending, the server attempts to redact a likely name, emails, phone numbers,
+              addresses, contact fields, URLs beginning with http:// or https://, and bare
+              LinkedIn/GitHub links. Other bare links and personal details may not be caught. If
+              the provider is unavailable, the server falls back to local tailoring.
+            </p>
+          </>
+        ) : result.tailoringMode === "local" ? (
+          <>
+            <p className="font-medium text-ink">Local mode</p>
+            <p className="mt-1">
+              Keyword analysis and CV tailoring run on this server. Your CV text is not sent to an
+              external AI provider.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="font-medium text-ink">Processing mode unavailable</p>
+            <p className="mt-1">
+              The server did not report whether external AI is configured. Do not treat this
+              analysis as local-only.
+            </p>
+          </>
+        )}
       </div>
       <section aria-labelledby="keyword-diff-heading">
         <h2 className="font-mono text-lg font-semibold" id="keyword-diff-heading">

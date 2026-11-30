@@ -189,10 +189,15 @@ describe("resume routes", () => {
       applicationId: { _id: "507f1f77bcf86cd799439014", companyName: "Example", jobTitle: "Dev" },
       tailoredFromResumeId: { fileName: "resume.pdf" },
     });
+    const archivedBase = baseResume({
+      _id: "507f1f77bcf86cd799439015",
+      fileName: "previous-resume.pdf",
+      isBaseResume: false,
+    });
     const query = {};
     query.sort = vi.fn(() => query);
     query.populate = vi.fn(() => query);
-    query.then = (resolve) => resolve([tailored, base]);
+    query.then = (resolve) => resolve([tailored, archivedBase, base]);
     mockResumeFind.mockReturnValue(query);
 
     const response = await request(app).get("/api/resumes").set("Authorization", `Bearer ${token}`);
@@ -212,6 +217,10 @@ describe("resume routes", () => {
         fileName: "resume.pdf",
       },
     });
+    expect(response.body.tailoredResumes.map(({ id }) => id)).toEqual([tailored._id]);
+    expect(response.body.archivedBaseResumes).toMatchObject([
+      { id: archivedBase._id, fileName: "previous-resume.pdf", isBaseResume: false },
+    ]);
     expect(response.body.tailoredResumes[0]).not.toHaveProperty("matchScore");
   });
 });

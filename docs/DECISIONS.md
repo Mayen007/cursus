@@ -32,5 +32,6 @@
   passwords exceeding 72 UTF-8 bytes retain their existing hash until the user changes the password.
 - The save endpoint requires a decision for every missing keyword and creates a linked tailored
   copy. External rewriting uses an OpenAI-compatible API only when `AI_API_KEY` is configured;
-  deterministic local tailoring is used otherwise. Personal contact details are redacted before
-  external calls, and generated catalog keywords are checked against the base CV.
+  deterministic local tailoring is used otherwise. Pattern-based redaction attempts to remove
+  selected personal details before external calls, and generated catalog keywords are checked
+  against the base CV.

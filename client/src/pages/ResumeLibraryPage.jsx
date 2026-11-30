@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import ArchivedBaseResumeList from "../components/resumes/ArchivedBaseResumeList.jsx";
 import BaseResumeSection from "../components/resumes/BaseResumeSection.jsx";
 import TailoredResumeList from "../components/resumes/TailoredResumeList.jsx";
 import WorkspaceNavigation from "../components/WorkspaceNavigation.jsx";
@@ -8,6 +9,7 @@ import { deleteResume, getResumes, uploadBaseResume } from "../lib/resumeApi.js"
 export default function ResumeLibraryPage() {
   const [baseResume, setBaseResume] = useState(null);
   const [tailoredResumes, setTailoredResumes] = useState([]);
+  const [archivedBaseResumes, setArchivedBaseResumes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -18,6 +20,7 @@ export default function ResumeLibraryPage() {
         if (!isActive) return;
         setBaseResume(result.baseResume);
         setTailoredResumes(result.tailoredResumes);
+        setArchivedBaseResumes(result.archivedBaseResumes || []);
       })
       .catch((requestError) => {
         if (isActive) setError(requestError.message);
@@ -33,6 +36,9 @@ export default function ResumeLibraryPage() {
   async function handleUpload(file) {
     setError("");
     const saved = await uploadBaseResume(file);
+    if (baseResume) {
+      setArchivedBaseResumes((current) => [baseResume, ...current]);
+    }
     setBaseResume(saved);
   }
 
@@ -41,6 +47,7 @@ export default function ResumeLibraryPage() {
     try {
       await deleteResume(resume.id);
       setTailoredResumes((current) => current.filter((item) => item.id !== resume.id));
+      setArchivedBaseResumes((current) => current.filter((item) => item.id !== resume.id));
     } catch (requestError) {
       setError(requestError.message);
     }
@@ -82,7 +89,10 @@ export default function ResumeLibraryPage() {
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           <BaseResumeSection baseResume={baseResume} onUpload={handleUpload} />
-          <TailoredResumeList onDelete={handleDelete} resumes={tailoredResumes} />
+          <div className="space-y-10">
+            <TailoredResumeList onDelete={handleDelete} resumes={tailoredResumes} />
+            <ArchivedBaseResumeList onDelete={handleDelete} resumes={archivedBaseResumes} />
+          </div>
         </div>
       </section>
     </main>

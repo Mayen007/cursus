@@ -181,10 +181,12 @@ extract keywords and suggest rewrites, but must not decide the score.
 7. The AI service suggests rewrites for lines that can include a missing keyword. The user accepts or rejects each one.
 8. The server saves the tailored CV, the score, and the recommendations.
 
-The implemented flow uses deterministic keyword extraction and personal-data redaction. Optional
-OpenAI-compatible AI rewriting is available when `AI_API_KEY` is configured; otherwise, the
-server creates a local positioning section. Generated output is checked against the catalog
-skills and rejected if it adds one absent from the base CV. See `TAILORING.md` for current behavior.
+The implemented flow uses deterministic keyword extraction and best-effort pattern-based
+personal-data redaction. Optional OpenAI-compatible AI rewriting is available when `AI_API_KEY`
+is configured; otherwise, the server creates a local positioning section. Generated output is
+checked against the catalog skills and rejected if it adds one absent from the base CV. See
+`TAILORING.md` for current behavior and redaction limitations. Only successful external AI
+responses are redacted again before storage; local output and fallback may retain source CV details.
 
 ### 6.3 Target score
 
@@ -207,9 +209,9 @@ Score bands use the brand colors: 0 to 49 is Gap, 50 to 74 is Score, 75 to 100 i
 | Collection      | Key fields                                                                                                               | Notes                                                          |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
 | users           | fullName, email (unique), password (bcrypt hash), createdAt                                                              | The hash is never returned by the API.                         |
-| resumes         | userId, fileName, extractedText, isBaseResume, tailoredFromResumeId, applicationId                                       | One collection for base and tailored CVs.                      |
+| resumes         | userId, fileName, extractedText, isBaseResume, tailoredFromResumeId, applicationId | Replaced bases are returned separately from generated copies and retained for pending analyses. |
 | applications    | userId, companyName, jobTitle, jobDescription, applicationStatus, applicationDate, platform, followUpDate, statusHistory | `platform`, `followUpDate`, and `statusHistory` are additions. |
-| recommendations | userId, applicationId, resumeId, matchScore, missingKeywords, recommendations                                            | One for each tailored CV.                                      |
+| recommendations | userId, applicationId, resumeId, jobDescription, matchScore, missingKeywords, recommendations | Stores a snapshot when an analysis finds at least one supported keyword. |
 
 Every query must filter by `userId`. The original uploaded file is not stored. The system keeps only the extracted text.
 

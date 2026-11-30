@@ -14,6 +14,9 @@ const vite = await createServer({
 const { default: AnalysisResults } = await vite.ssrLoadModule(
   "/src/components/tailoring/AnalysisResults.jsx"
 );
+const { default: ArchivedBaseResumeList } = await vite.ssrLoadModule(
+  "/src/components/resumes/ArchivedBaseResumeList.jsx"
+);
 
 after(() => vite.close());
 
@@ -24,6 +27,7 @@ test("shows the save action and explains that recommendation decisions are requi
       onSave() {},
       result: {
         score: 75,
+        tailoringMode: "local",
         recommendationId: "analysis-id",
         application: { company: "Example", jobTitle: "Developer" },
         keywords: [],
@@ -35,7 +39,47 @@ test("shows the save action and explains that recommendation decisions are requi
   );
 
   assert.match(markup, /Save tailored CV/);
+  assert.match(markup, /Local mode/);
+  assert.match(markup, /not sent to an external AI provider/);
   assert.match(markup, /Reviewed 0 of 1 recommendations/);
   assert.match(markup, /disabled=""/);
   assert.ok(markup.indexOf("Reject") < markup.indexOf("Save tailored CV"));
+});
+
+test("explains external AI processing and its personal-data redaction", () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(AnalysisResults, {
+      isSaving: false,
+      onSave() {},
+      result: {
+        score: 75,
+        tailoringMode: "external",
+        recommendationId: "analysis-id",
+        application: { company: "Example", jobTitle: "Developer" },
+        keywords: [],
+        matchedKeywords: [],
+        missingKeywords: [],
+      },
+      savedResume: null,
+    })
+  );
+
+  assert.match(markup, /External AI rewriting is configured/);
+  assert.match(markup, /redacted CV text, the role title, and the job description/);
+  assert.match(markup, /attempts to redact a likely name/);
+  assert.match(markup, /URLs beginning with http:\/\/ or https:\/\/, and bare LinkedIn\/GitHub links/);
+  assert.match(markup, /Other bare links and personal details may not be caught/);
+});
+
+test("labels replaced base CVs separately and warns about unfinished analyses", () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(ArchivedBaseResumeList, {
+      onDelete() {},
+      resumes: [{ id: "archive-id", fileName: "previous-resume.pdf" }],
+    })
+  );
+
+  assert.match(markup, /Archived base CVs/);
+  assert.match(markup, /previous-resume\.pdf/);
+  assert.match(markup, /may prevent an unfinished analysis from being saved/);
 });

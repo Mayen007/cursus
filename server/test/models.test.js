@@ -38,6 +38,7 @@ describe("data models", () => {
         "_id",
         "__v",
         "applicationId",
+        "jobDescription",
         "matchScore",
         "missingKeywords",
         "recommendations",
@@ -76,7 +77,19 @@ describe("data models", () => {
       userId: "507f1f77bcf86cd799439011",
       applicationId: "507f1f77bcf86cd799439012",
       resumeId: "507f1f77bcf86cd799439013",
+      jobDescription: "React developer",
       matchScore: 101,
+    });
+
+    await expect(recommendation.validate()).rejects.toThrow();
+  });
+
+  it("requires a job-description snapshot for each analysis", async () => {
+    const recommendation = new Recommendation({
+      userId: "507f1f77bcf86cd799439011",
+      applicationId: "507f1f77bcf86cd799439012",
+      resumeId: "507f1f77bcf86cd799439013",
+      matchScore: 67,
     });
 
     await expect(recommendation.validate()).rejects.toThrow();

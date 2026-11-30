@@ -81,6 +81,12 @@ const recommendationSchema = new mongoose.Schema({
     required: true,
     index: true,
   },
+  jobDescription: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 50000,
+  },
   matchScore: {
     type: Number,
     required: true,

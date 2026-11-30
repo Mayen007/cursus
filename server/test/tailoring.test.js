@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
 const {
@@ -7,12 +7,14 @@ const {
   mockResumeCreate,
   mockRecommendationFindOne,
   mockRecommendationCreate,
+  mockGenerateTailoredCv,
 } = vi.hoisted(() => ({
   mockApplicationFindOne: vi.fn(),
   mockResumeFindOne: vi.fn(),
   mockResumeCreate: vi.fn(),
   mockRecommendationFindOne: vi.fn(),
   mockRecommendationCreate: vi.fn(),
+  mockGenerateTailoredCv: vi.fn(),
 }));
 
 vi.mock("../src/models/index.js", () => ({
@@ -21,9 +23,15 @@ vi.mock("../src/models/index.js", () => ({
   Recommendation: { findOne: mockRecommendationFindOne, create: mockRecommendationCreate },
   User: {},
 }));
+vi.mock("../src/services/aiTailoringService.js", () => ({
+  generateTailoredCv: mockGenerateTailoredCv,
+}));
 vi.stubEnv("JWT_SECRET", "test-secret-that-is-long-enough-for-hs256");
+vi.stubEnv("AI_API_KEY", "");
 
+const { env } = await import("../src/config/env.js");
 const { default: app } = await import("../src/app.js");
+const originalAiApiKey = env.aiApiKey;
 const userId = "507f1f77bcf86cd799439011";
 const applicationId = "507f1f77bcf86cd799439012";
 const resumeId = "507f1f77bcf86cd799439013";
@@ -60,6 +68,12 @@ function authorized(method, path) {
 describe("tailoring routes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    env.aiApiKey = "";
+    mockGenerateTailoredCv.mockImplementation(({ cvText }) => cvText);
+  });
+
+  afterAll(() => {
+    env.aiApiKey = originalAiApiKey;
   });
 
   it("calculates and persists a deterministic, explainable score for owned records", async () => {
@@ -75,6 +89,7 @@ describe("tailoring routes", () => {
     expect(response.status).toBe(200);
     expect(response.body.analysis).toMatchObject({
       score: 67,
+      tailoringMode: "local",
       application: { company: "Example", jobTitle: "Developer" },
       recommendationId,
       missingKeywords: [
@@ -91,6 +106,21 @@ describe("tailoring routes", () => {
     expect(mockRecommendationCreate).toHaveBeenCalledWith(
       expect.objectContaining({ userId, applicationId, resumeId, matchScore: 67 })
     );
+  });
+
+  it("reports when external AI rewriting is configured", async () => {
+    env.aiApiKey = "configured-for-test";
+    mockApplicationFindOne.mockResolvedValue(application);
+    mockResumeFindOne.mockResolvedValue(baseResume);
+    mockRecommendationCreate.mockResolvedValue({ _id: recommendationId });
+
+    const response = await authorized("post", "/api/tailoring/analyze").send({
+      applicationId,
+      jobDescription: "React developer",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.analysis.tailoringMode).toBe("external");
   });
 
   it("rejects analysis if the application is not owned by the user", async () => {
@@ -167,6 +197,94 @@ describe("tailoring routes", () => {
       applicationId,
     });
     expect(response.body.resume.extractedText).toBe(baseResume.extractedText);
+  });
+
+  it("uses the job description from analysis when saving a tailored CV", async () => {
+    const analyzedJobDescription =
+      "REQUIRED\nReact developer\nPREFERRED\nNode.js experience";
+    mockApplicationFindOne.mockResolvedValue({
+      ...application,
+      jobDescription: "TypeScript developer",
+    });
+    mockResumeFindOne.mockResolvedValue(baseResume);
+    mockRecommendationCreate.mockResolvedValue({ _id: recommendationId });
+    mockResumeCreate.mockResolvedValue({
+      _id: "507f1f77bcf86cd799439015",
+      fileName: "base.pdf - Example",
+      extractedText: baseResume.extractedText,
+      createdAt: new Date("2026-10-13T00:00:00.000Z"),
+    });
+
+    const analysisResponse = await authorized("post", "/api/tailoring/analyze").send({
+      applicationId,
+      jobDescription: analyzedJobDescription,
+    });
+
+    expect(analysisResponse.status).toBe(200);
+    expect(mockRecommendationCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ jobDescription: analyzedJobDescription })
+    );
+
+    mockRecommendationFindOne.mockResolvedValue({
+      ...recommendation,
+      jobDescription: mockRecommendationCreate.mock.calls[0][0].jobDescription,
+    });
+    const saveResponse = await authorized("post", "/api/tailoring/save").send({
+      recommendationId: analysisResponse.body.analysis.recommendationId,
+      decisions: [{ keyword: "Node.js", accepted: false }],
+    });
+
+    expect(saveResponse.status).toBe(201);
+    expect(mockGenerateTailoredCv).toHaveBeenCalledWith(
+      expect.objectContaining({ jobDescription: analyzedJobDescription })
+    );
+    expect(
+      mockGenerateTailoredCv.mock.calls[0][0].matchedKeywords.map(({ label }) => label)
+    ).toEqual(["React"]);
+  });
+
+  it("saves an analysis against its original CV after a base CV replacement", async () => {
+    const originalJobDescription = "REQUIRED\nReact developer\nPREFERRED\nNode.js experience";
+    const originalSourceResume = { ...baseResume, isBaseResume: false };
+    mockApplicationFindOne.mockResolvedValue(application);
+    mockResumeFindOne.mockImplementation(async ({ _id, isBaseResume }) => {
+      if (isBaseResume) return _id ? null : baseResume;
+      return _id === resumeId ? originalSourceResume : null;
+    });
+    mockRecommendationCreate.mockResolvedValue({ _id: recommendationId });
+    mockRecommendationFindOne.mockResolvedValue({
+      ...recommendation,
+      jobDescription: originalJobDescription,
+    });
+    mockResumeCreate.mockResolvedValue({
+      _id: "507f1f77bcf86cd799439017",
+      fileName: "base.pdf - Example",
+      extractedText: baseResume.extractedText,
+      createdAt: new Date("2026-10-13T00:00:00.000Z"),
+    });
+
+    const analysisResponse = await authorized("post", "/api/tailoring/analyze").send({
+      applicationId,
+      jobDescription: originalJobDescription,
+    });
+    expect(analysisResponse.status).toBe(200);
+
+    const saveResponse = await authorized("post", "/api/tailoring/save").send({
+      recommendationId: analysisResponse.body.analysis.recommendationId,
+      decisions: [{ keyword: "Node.js", accepted: false }],
+    });
+
+    expect(saveResponse.status).toBe(201);
+    expect(mockResumeFindOne).toHaveBeenLastCalledWith({ _id: resumeId, userId });
+    expect(mockGenerateTailoredCv).toHaveBeenCalledWith(
+      expect.objectContaining({ cvText: baseResume.extractedText })
+    );
+    expect(mockResumeCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fileName: "base.pdf - Example",
+        tailoredFromResumeId: resumeId,
+      })
+    );
   });
 
   it("requires a decision for every missing keyword before saving", async () => {

@@ -22,12 +22,14 @@ score = round(100 * matched keyword weight / total keyword weight)
 The response contains the score, all recognized keywords, matched and missing keywords, and
 the job-description source line and line number for each. If no catalog keyword is found, the
 score and recommendation ID are `null`; no analysis record is created. Otherwise, the server
-stores a recommendation/analysis record containing the score, missing keywords, and explanatory
-text.
+stores a recommendation/analysis record containing the job-description snapshot, score, missing
+keywords, and explanatory text. Saving uses that snapshot to calculate matched keywords and
+generate the tailored CV, even if the application's job description changes later.
 
 The client displays the results and requires the user to review each missing-keyword
 recommendation before saving. Saving creates a tailored CV record linked to the analysis,
-application, and source CV.
+application, and source CV. It finds the source CV by the recorded ID and owner, so replacing the
+current base CV does not invalidate an unfinished analysis.
 
 When `AI_API_KEY` is configured, an OpenAI-compatible endpoint (`AI_API_URL`) rewrites redacted
 CV text with `AI_MODEL`. The provider is instructed never to add facts or skills outside the base
@@ -35,12 +37,19 @@ CV, and the server rejects generated text that introduces a catalog skill absent
 This FR7 guard covers only the eight catalog skills; it does not detect skills outside that catalog.
 Without an API key, the server creates a deterministic tailored positioning section from matching
 skills already found in the base CV.
+The analysis response's `tailoringMode` reports whether external rewriting is configured. Keyword
+analysis and scoring always run locally. The results interface explains which data is sent when
+external rewriting is enabled and that personal-data redaction may not catch every detail.
 
 The server stores extracted CV text, not the uploaded file. Before external AI requests, it
-redacts a likely name in the first CV line, email addresses, phone numbers, street and labeled
-addresses, labeled contact fields, and web links from the CV, role title, and job description.
-Generated output is redacted again before storage. The PDF/DOCX upload limits and extraction
-behavior are documented in [API.md](./API.md).
+attempts to redact a likely name in the first non-empty CV line, email addresses, phone numbers,
+street and labeled addresses, labeled contact fields, URLs beginning with `http://` or `https://`,
+and bare `linkedin.com` or `github.com` links from the CV, role title, and job description.
+Other bare links and personal details may not be caught.
+Successful external AI responses are passed through the same best-effort redactor again before
+storage. Local output, including fallback output, is built from the source CV text and may retain
+its personal details. The PDF/DOCX upload limits and extraction behavior are documented in
+[API.md](./API.md).
 
 ## Provider configuration
 

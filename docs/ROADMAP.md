@@ -49,8 +49,8 @@ IDs match the PRD. Work in the order below. Finish each step before the next.
 - [x] TAI-4 and TAI-5: matched/missing keyword diff and recommendations
 - [x] TAI-6 Generate and save a genuinely tailored CV linked to the application
 - [x] TAI-7 User-confirmed recommendations before rewriting
-- [~] TAI-8 Deterministic analysis works without an AI service; the UI does not yet show an AI-off notice
-- [x] TAI-9 Remove personal data before AI calls
+- [x] TAI-8 The UI reports local or external tailoring mode and explains external processing and redaction
+- [~] TAI-9 Best-effort pattern-based redaction of selected personal data before AI calls
 - Exit: deterministic keyword extraction and scoring are covered by tests. AI rewriting is
   optional and the core analysis runs locally on the server without an AI dependency.
 

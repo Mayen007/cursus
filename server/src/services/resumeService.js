@@ -154,9 +154,15 @@ export async function listResumes(userId) {
     .populate({ path: "applicationId", select: "companyName jobTitle" })
     .populate({ path: "tailoredFromResumeId", select: "fileName" });
   const baseResume = resumes.find((resume) => resume.isBaseResume) || null;
+  const nonBaseResumes = resumes.filter((resume) => !resume.isBaseResume);
   return {
     baseResume: baseResume ? serializeResume(baseResume) : null,
-    tailoredResumes: resumes.filter((resume) => !resume.isBaseResume).map(serializeResume),
+    tailoredResumes: nonBaseResumes
+      .filter((resume) => resume.tailoredFromResumeId)
+      .map(serializeResume),
+    archivedBaseResumes: nonBaseResumes
+      .filter((resume) => !resume.tailoredFromResumeId)
+      .map(serializeResume),
   };
 }
 

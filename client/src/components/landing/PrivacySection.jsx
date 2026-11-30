@@ -1,6 +1,6 @@
 const PRIVACY_PROMISES = [
   "We keep CV text, not the uploaded file.",
-  "Personal details stay out of AI requests.",
+  "We try to redact selected personal details before external AI requests.",
   "Matching works without an AI service.",
   "Delete your account and records with it.",
 ];

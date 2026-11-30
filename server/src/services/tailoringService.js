@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { env } from "../config/env.js";
 import { Application, Recommendation, Resume } from "../models/index.js";
 import { generateTailoredCv } from "./aiTailoringService.js";
 
@@ -123,6 +124,7 @@ export async function analyzeTailoring(userId, input) {
       userId,
       applicationId: application._id,
       resumeId: baseResume._id,
+      jobDescription,
       matchScore: analysis.score,
       missingKeywords: analysis.missingKeywords.map((keyword) => ({
         keyword: keyword.label,
@@ -143,6 +145,7 @@ export async function analyzeTailoring(userId, input) {
 
   return {
     ...analysis,
+    tailoringMode: env.aiApiKey ? "external" : "local",
     recommendationId,
     application: {
       id: application._id.toString(),
@@ -181,7 +184,6 @@ export async function saveAnalyzedResume(userId, recommendationId, decisions = [
   const baseResume = await Resume.findOne({
     _id: recommendation.resumeId,
     userId,
-    isBaseResume: true,
   });
   if (!baseResume) throw createError(404, "The base CV for this analysis was not found.");
 
@@ -191,6 +193,7 @@ export async function saveAnalyzedResume(userId, recommendationId, decisions = [
   });
   if (!application) throw createError(404, "Application not found.");
 
+  const jobDescription = recommendation.jobDescription ?? application.jobDescription ?? "";
   const confirmedRecommendations = (recommendation.recommendations || []).map((item) => {
     const plainItem = typeof item.toObject === "function" ? item.toObject() : item;
     return {
@@ -201,11 +204,11 @@ export async function saveAnalyzedResume(userId, recommendationId, decisions = [
   recommendation.recommendations = confirmedRecommendations;
   if (typeof recommendation.save === "function") await recommendation.save();
 
-  const matchAnalysis = analyzeResumeMatch(baseResume.extractedText, application.jobDescription || "");
+  const matchAnalysis = analyzeResumeMatch(baseResume.extractedText, jobDescription);
   const tailoredText = await generateTailoredCv({
     cvText: baseResume.extractedText,
     jobTitle: application.jobTitle,
-    jobDescription: application.jobDescription,
+    jobDescription,
     matchedKeywords: matchAnalysis.matchedKeywords,
   });
   const resume = await Resume.create({

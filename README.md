@@ -1,6 +1,7 @@
 # Application tracker and CV tailoring
 
-A web app for managing job applications and tailoring a CV to each opportunity.
+A full-stack job application tracker for organizing opportunities, tracking application progress,
+and tailoring CVs to specific job descriptions.
 
 ## Requirements
 

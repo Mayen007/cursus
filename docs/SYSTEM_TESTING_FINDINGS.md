@@ -146,11 +146,119 @@ authoritative owner.
 This is a proposed operational procedure; no production deployment or production change-over was
 performed as part of this test.
 
-## Appendix A: Sample system test code
+## Appendix A: Sample system code
 
-The following excerpt from the MongoDB-backed system test demonstrates the analysis-to-save
-contract. It verifies both the calculated result and that a rejected skill is not invented in the
-saved CV.
+These excerpts show representative server implementation and its system test. They are shortened
+for documentation; the linked source files contain the complete code.
+
+### A.1 Bearer-token authentication
+
+The [authentication middleware](../server/src/middleware/auth.js) verifies the token signature,
+limits accepted tokens to HS256, validates the user ID, and places that ID on the request.
+
+```js
+export function requireAuth(req, res, next) {
+  const authorization = req.get("authorization") || "";
+  const [scheme, token, extra] = authorization.split(" ");
+
+  if (scheme !== "Bearer" || !token || extra) {
+    return unauthorized(res);
+  }
+
+  try {
+    const payload = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"] });
+    if (typeof payload !== "object" || !mongoose.isValidObjectId(payload.sub)) {
+      return unauthorized(res);
+    }
+    req.userId = payload.sub;
+    return next();
+  } catch {
+    return unauthorized(res);
+  }
+}
+```
+
+### A.2 CV upload route
+
+The [resume route](../server/src/routes/resumes.js) keeps the uploaded file in memory, limits it to
+one file of up to 5 MB, and requires authentication before listing, uploading, or deleting a CV.
+
+```js
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
+
+router.use(requireAuth);
+
+router.post(
+  "/base",
+  uploadBaseResumeFile,
+  asyncHandler(async (req, res) => {
+    res.status(201).json({ resume: await uploadBaseResume(req.userId, req.file) });
+  })
+);
+```
+
+The [resume service](../server/src/services/resumeService.js) checks the extension, extracts text,
+enforces minimum text length, then archives the previous base before saving the replacement.
+
+```js
+if (!file || !/\.(pdf|docx)$/i.test(file.originalname)) {
+  throw createError(400, "Choose a PDF or DOCX file.");
+}
+
+const extractedText = await extractText(file);
+if (extractedText.length < MINIMUM_RESUME_TEXT_LENGTH) {
+  throw createError(
+    422,
+    "This CV contains too little readable text. If it is an image-only PDF, use a text-based PDF or DOCX."
+  );
+}
+
+let resume = await Resume.findOne({ userId, isBaseResume: true });
+if (resume) {
+  resume.isBaseResume = false;
+  await resume.save();
+}
+```
+
+### A.3 Analysis snapshot and source CV
+
+The [tailoring service](../server/src/services/tailoringService.js) selects the supplied job
+description or the application description, then stores that exact text with the analysis and its
+source CV ID.
+
+```js
+const jobDescription =
+  typeof input.jobDescription === "string" && input.jobDescription.trim()
+    ? input.jobDescription.trim()
+    : application.jobDescription;
+
+const recommendation = await Recommendation.create({
+  userId,
+  applicationId: application._id,
+  resumeId: baseResume._id,
+  jobDescription,
+  matchScore: analysis.score,
+});
+```
+
+When saving, the service retrieves the recorded CV by ID and owner, then reuses the saved job
+description:
+
+```js
+const baseResume = await Resume.findOne({
+  _id: recommendation.resumeId,
+  userId,
+});
+const jobDescription = recommendation.jobDescription ?? application.jobDescription ?? "";
+```
+
+### A.4 End-to-end test excerpt
+
+The [MongoDB-backed system test](../server/test/system.test.js) verifies the analysis result, saves
+a reviewed recommendation, and checks that the saved CV does not add an unconfirmed skill.
 
 ```js
 const analysis = await request(app)

@@ -46,6 +46,14 @@ function TailoredResumeRow({ onDelete, resume }) {
           </button>
         </div>
       </div>
+      <details className="min-w-0 sm:col-span-2">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-[10px] underline decoration-slate/40 underline-offset-4 hover:decoration-ink">
+          View saved CV
+        </summary>
+        <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words border border-slate/20 bg-surface p-4 font-sans text-xs leading-5">
+          {resume.extractedText}
+        </pre>
+      </details>
     </li>
   );
 }

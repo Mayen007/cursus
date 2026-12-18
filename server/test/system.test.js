@@ -112,6 +112,22 @@ describe.skipIf(!TEST_MONGODB_URI)("MongoDB-backed workspace flow", () => {
     expect(savedCopy.body.resume.extractedText).not.toContain("TypeScript");
     expect(savedCopy.body.resume.applicationId).toBe(applicationId);
 
+    const confirmedCopy = await request(app)
+      .post("/api/tailoring/save")
+      .set("Authorization", `Bearer ${account.token}`)
+      .send({
+        recommendationId: analysis.body.analysis.recommendationId,
+        decisions: [{ keyword: "TypeScript", accepted: true }],
+      });
+
+    expect(confirmedCopy.status).toBe(201);
+    expect(confirmedCopy.body.resume.extractedText).toContain(resumeText);
+    expect(confirmedCopy.body.resume.extractedText).toContain(
+      "Relevant experience keywords: React, TypeScript"
+    );
+    expect(confirmedCopy.body.resume.extractedText).not.toBe(savedCopy.body.resume.extractedText);
+    expect(confirmedCopy.body.resume.applicationId).toBe(applicationId);
+
     const otherAccount = await registerAccount(`other-${Date.now()}@example.test`);
     const otherApplications = await request(app)
       .get("/api/applications")
@@ -121,7 +137,7 @@ describe.skipIf(!TEST_MONGODB_URI)("MongoDB-backed workspace flow", () => {
     const persistedResumes = await request(app)
       .get("/api/resumes")
       .set("Authorization", `Bearer ${account.token}`);
-    expect(persistedResumes.body.tailoredResumes).toHaveLength(1);
+    expect(persistedResumes.body.tailoredResumes).toHaveLength(2);
     expect(persistedResumes.body.tailoredResumes[0].applicationId).toBe(applicationId);
   }, 30_000);
 });

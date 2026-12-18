@@ -204,12 +204,16 @@ export async function saveAnalyzedResume(userId, recommendationId, decisions = [
   recommendation.recommendations = confirmedRecommendations;
   if (typeof recommendation.save === "function") await recommendation.save();
 
+  const confirmedKeywords = missingKeywordLabels.filter(
+    (label) => uniqueDecisions.get(label).accepted
+  );
   const matchAnalysis = analyzeResumeMatch(baseResume.extractedText, jobDescription);
   const tailoredText = await generateTailoredCv({
     cvText: baseResume.extractedText,
     jobTitle: application.jobTitle,
     jobDescription,
     matchedKeywords: matchAnalysis.matchedKeywords,
+    confirmedKeywords,
   });
   const resume = await Resume.create({
     userId,

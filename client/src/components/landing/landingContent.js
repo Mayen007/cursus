@@ -49,11 +49,12 @@ export const SCORE_PRINCIPLES = [
   {
     title: "Your CV is never rewritten behind your back.",
     description:
-      "Suggestions only reword what is already in your CV. You accept or reject each one.",
+      "Confirmed skills are included only after you verify they reflect your actual experience.",
   },
   {
     title: "Nothing is invented.",
-    description: "No skill, job, date, or qualification is added unless it is already yours.",
+    description:
+      "No skill, job, date, or qualification is added unless it is yours and you confirm it.",
   },
 ];
 

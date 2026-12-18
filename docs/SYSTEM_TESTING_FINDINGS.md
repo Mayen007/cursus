@@ -1,7 +1,7 @@
 # Chapter Six Evidence: System Implementation and Testing
 
 **Test date:** 30 November 2026  
-**Overall result:** Pass, with the scope limitations listed below.
+**Overall result:** Historical run passed; ST-05 is pending a rerun with both decisions.
 
 This evidence pack records the implementation and test results for the Cursus application tracker
 and CV-tailoring system. It is intended as source material for a formatted Chapter Six of three to
@@ -42,7 +42,7 @@ local-only configuration with no AI provider key.
 | ST-02 | Create an application with company, title, platform, date, and a four-line job description; change its status. | The application is stored, the status history is updated, and changing status does not change the selected status filter.                                                                 | Pass    |
 | ST-03 | Upload a generated DOCX containing more than 100 characters of synthetic CV text.                              | Text is extracted and displayed; the original uploaded file is not retained.                                                                                                              | Pass    |
 | ST-04 | Analyze the CV against required React and preferred TypeScript requirements.                                   | A deterministic 67/100 score is shown; React is matched and TypeScript is reported missing on line 4.                                                                                     | Pass    |
-| ST-05 | Reject the unsupported TypeScript suggestion, then save.                                                       | Saving is disabled until every recommendation is reviewed; the generated CV retains the source text and does not add TypeScript.                                                          | Pass    |
+| ST-05 | Save the same analysis once after rejecting TypeScript and once after confirming it.                               | Both copies retain the source text; only the confirmed copy includes TypeScript in its tailored positioning.                                                                           | Pending rerun |
 | ST-06 | Reopen the CV library and dashboard after saving.                                                              | The tailored copy is linked to its application and source CV; the dashboard renders its timestamp without a date error.                                                                   | Pass    |
 | ST-07 | Replace the current base CV.                                                                                   | The former base appears separately as an archived source, not as a generated copy. Saving an unfinished analysis against its original source is also covered by a server regression test. | Pass    |
 | ST-08 | Use a second synthetic account to request applications.                                                        | The second account cannot see the first account's records.                                                                                                                                | Pass    |
@@ -65,9 +65,11 @@ TypeScript
 
 The scoring result is reproducible from the configured weights: required React contributes two
 points and is present in the CV; preferred TypeScript contributes one point and is absent. Thus
-the result is `round(100 × 2/3) = 67`. The user rejected the TypeScript recommendation, and the
-saved local output retained the source CV text and appended the local positioning section without
-claiming the unsupported skill.
+the result is `round(100 × 2/3) = 67`. The original browser run rejected the TypeScript recommendation, and its saved local output
+retained the source CV text without claiming the rejected skill. That rejection-only check did not
+establish that confirmation changes the output. The server regression now saves both decisions
+against the same analysis and checks that only the confirmed copy includes TypeScript; ST-05 remains
+pending a browser rerun with both decisions.
 
 The server-side suite exercises authentication, application ownership, status history, CV
 extraction, analysis, recommendation decisions, and persistence. The MongoDB-backed system test
@@ -284,6 +286,20 @@ expect(savedCopy.status).toBe(201);
 expect(savedCopy.body.resume.extractedText).toContain(resumeText);
 expect(savedCopy.body.resume.extractedText).not.toContain("TypeScript");
 expect(savedCopy.body.resume.applicationId).toBe(applicationId);
+
+const confirmedCopy = await request(app)
+  .post("/api/tailoring/save")
+  .set("Authorization", `Bearer ${account.token}`)
+  .send({
+    recommendationId: analysis.body.analysis.recommendationId,
+    decisions: [{ keyword: "TypeScript", accepted: true }],
+  });
+
+expect(confirmedCopy.status).toBe(201);
+expect(confirmedCopy.body.resume.extractedText).toContain(
+  "Relevant experience keywords: React, TypeScript"
+);
+expect(confirmedCopy.body.resume.extractedText).not.toBe(savedCopy.body.resume.extractedText);
 ```
 
 ## 6.5 Test limitations

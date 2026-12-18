@@ -94,7 +94,9 @@ the verified token and every read, update, or delete is scoped by that user ID.
   job-description text from the analysis and the source CV recorded with it. Replacing the current
   base CV does not invalidate an unfinished analysis. The request body is
   `{ recommendationId, decisions: [{ keyword, accepted }] }`. The generated copy is linked to the
-  application and source CV and never adds a catalog skill absent from the base CV.
+  application and source CV. Accepted keywords shape its generated positioning; users should
+  confirm a keyword only when their actual experience supports it. Other catalog skills absent
+  from the base CV are not added.
 - Dashboard totals and follow-ups are computed from the authenticated application and CV list
   endpoints; there is not a separate dashboard endpoint.
 

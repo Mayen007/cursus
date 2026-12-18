@@ -168,8 +168,8 @@ export default function AnalysisResults({ isSaving, onSave, result, savedResume 
                   {keyword.sourceLine}”
                 </p>
                 <p className="mt-2 text-xs leading-5 text-ink">
-                  Add it only if your actual experience supports it. Do not claim a skill you do not
-                  have.
+                  Confirm to include it in your tailored CV only if your actual experience supports
+                  it. Do not claim a skill you do not have.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`Decision for ${keyword.label}`}>
                   <button

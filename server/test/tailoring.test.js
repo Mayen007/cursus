@@ -199,6 +199,45 @@ describe("tailoring routes", () => {
     expect(response.body.resume.extractedText).toBe(baseResume.extractedText);
   });
 
+  it("uses confirmed missing keywords to shape the saved CV", async () => {
+    mockRecommendationFindOne.mockResolvedValue(recommendation);
+    mockResumeFindOne.mockResolvedValue(baseResume);
+    mockApplicationFindOne.mockResolvedValue(application);
+    env.aiApiKey = "";
+    const { generateTailoredCv } = await vi.importActual("../src/services/aiTailoringService.js");
+    mockGenerateTailoredCv.mockImplementation(generateTailoredCv);
+    mockResumeCreate.mockImplementation(async (resume) => ({
+      ...resume,
+      _id: "507f1f77bcf86cd799439015",
+      createdAt: new Date("2026-10-13T00:00:00.000Z"),
+    }));
+
+    const acceptedResponse = await authorized("post", "/api/tailoring/save").send({
+      recommendationId,
+      decisions: [{ keyword: "Node.js", accepted: true }],
+    });
+    const rejectedResponse = await authorized("post", "/api/tailoring/save").send({
+      recommendationId,
+      decisions: [{ keyword: "Node.js", accepted: false }],
+    });
+
+    expect(acceptedResponse.status).toBe(201);
+    expect(rejectedResponse.status).toBe(201);
+    expect(acceptedResponse.body.resume.extractedText).toContain("Node.js");
+    expect(rejectedResponse.body.resume.extractedText).not.toContain("Node.js");
+    expect(acceptedResponse.body.resume.extractedText).not.toBe(
+      rejectedResponse.body.resume.extractedText
+    );
+    expect(mockGenerateTailoredCv).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ confirmedKeywords: ["Node.js"] })
+    );
+    expect(mockGenerateTailoredCv).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ confirmedKeywords: [] })
+    );
+  });
+
   it("uses the job description from analysis when saving a tailored CV", async () => {
     const analyzedJobDescription =
       "REQUIRED\nReact developer\nPREFERRED\nNode.js experience";

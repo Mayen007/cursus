@@ -63,8 +63,10 @@ export function redactPersonalData(cvText) {
     .join("\n");
 }
 
-export function addLocalTailoring(cvText, jobTitle, matchedKeywords) {
-  const matchedLabels = matchedKeywords.map(({ label }) => label);
+export function addLocalTailoring(cvText, jobTitle, matchedKeywords, confirmedKeywords = []) {
+  const matchedLabels = [
+    ...new Set([...matchedKeywords.map(({ label }) => label), ...confirmedKeywords]),
+  ];
   if (!matchedLabels.length) return cvText.trim();
 
   const positioning = [
@@ -75,23 +77,33 @@ export function addLocalTailoring(cvText, jobTitle, matchedKeywords) {
   return `${cvText.trim()}\n\n${positioning}`;
 }
 
-function hasUnsupportedCatalogKeywords(originalText, rewrittenText) {
+function hasUnsupportedCatalogKeywords(originalText, rewrittenText, confirmedKeywords = []) {
   const originalLabels = CATALOG.filter(({ aliases }) => includesAlias(originalText, aliases));
   const rewrittenLabels = CATALOG.filter(({ aliases }) => includesAlias(rewrittenText, aliases));
-  return rewrittenLabels.some(
-    (rewritten) => !originalLabels.some((original) => original.label === rewritten.label)
-  );
+  const allowedLabels = new Set([
+    ...originalLabels.map(({ label }) => label),
+    ...confirmedKeywords,
+  ]);
+  return rewrittenLabels.some((rewritten) => !allowedLabels.has(rewritten.label));
 }
 
-export async function generateTailoredCv({ cvText, jobTitle, jobDescription, matchedKeywords }) {
+export async function generateTailoredCv({
+  cvText,
+  jobTitle,
+  jobDescription,
+  matchedKeywords,
+  confirmedKeywords = [],
+}) {
   if (!env.aiApiKey) {
-    return addLocalTailoring(cvText, jobTitle, matchedKeywords);
+    return addLocalTailoring(cvText, jobTitle, matchedKeywords, confirmedKeywords);
   }
 
   const prompt = [
     "Rewrite the supplied CV text for the target role.",
-    "Preserve every factual claim. Never add skills, employers, dates, achievements, or experience.",
-    "Use only the supplied CV text. Return plain text only.",
+    "Preserve every factual claim. Never add unsupported skills, employers, dates, achievements, or experience.",
+    "Treat user-confirmed skills as additional source facts.",
+    `User-confirmed skills to include when relevant: ${confirmedKeywords.join(", ") || "none"}`,
+    "Use only the supplied CV text and user-confirmed skills. Return plain text only.",
     `Target role: ${redactPersonalData(jobTitle)}`,
     `Job description: ${redactPersonalData(jobDescription)}`,
     `Redacted CV text:\n${redactPersonalData(cvText)}`,
@@ -122,12 +134,23 @@ export async function generateTailoredCv({ cvText, jobTitle, jobDescription, mat
     rewrittenText = null;
   }
 
-  if (!rewrittenText) return addLocalTailoring(cvText, jobTitle, matchedKeywords);
-  if (hasUnsupportedCatalogKeywords(cvText, rewrittenText)) {
+  if (!rewrittenText) {
+    return addLocalTailoring(cvText, jobTitle, matchedKeywords, confirmedKeywords);
+  }
+  if (hasUnsupportedCatalogKeywords(cvText, rewrittenText, confirmedKeywords)) {
     throw Object.assign(
-      new Error("The generated CV introduced a skill that is not in the base CV."),
+      new Error(
+        "The generated CV introduced a skill that is not in the base CV or user-confirmed."
+      ),
       { status: 422 }
     );
   }
-  return redactPersonalData(rewrittenText);
+  const redactedText = redactPersonalData(rewrittenText);
+  const missingConfirmedKeywords = confirmedKeywords.filter((label) => {
+    const keyword = CATALOG.find((item) => item.label === label);
+    return keyword && !includesAlias(redactedText, keyword.aliases);
+  });
+  return missingConfirmedKeywords.length
+    ? addLocalTailoring(redactedText, jobTitle, [], missingConfirmedKeywords)
+    : redactedText;
 }

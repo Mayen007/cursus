@@ -184,9 +184,10 @@ extract keywords and suggest rewrites, but must not decide the score.
 The implemented flow uses deterministic keyword extraction and best-effort pattern-based
 personal-data redaction. Optional OpenAI-compatible AI rewriting is available when `AI_API_KEY`
 is configured; otherwise, the server creates a local positioning section. Generated output is
-checked against the catalog skills and rejected if it adds one absent from the base CV. See
-`TAILORING.md` for current behavior and redaction limitations. Only successful external AI
-responses are redacted again before storage; local output and fallback may retain source CV details.
+checked against catalog skills and rejected if it adds one absent from the base CV unless the user
+has explicitly confirmed that skill. See `TAILORING.md` for current behavior and redaction
+limitations. Only successful external AI responses are redacted again before storage; local output
+and fallback may retain source CV details.
 
 ### 6.3 Target score
 

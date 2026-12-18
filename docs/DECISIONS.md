@@ -17,8 +17,8 @@
   `applications` and `recommendations` do not add timestamps beyond their proposal fields.
 - `applications.statusHistory` supports the required application status history.
 - Recommendation keyword source lines and line numbers support the explainable missing-keyword
-  reasons. The schema also has fields for suggested text and acceptance state, but the current API
-  does not generate rewrites or accept/reject suggestions.
+  reasons. The save endpoint persists each review decision and includes user-confirmed missing
+  keywords in the tailored CV's positioning; rejected keywords are omitted.
 - Schema indexes support unique email, one base CV per user, user-scoped reads, and resume ordering;
   indexes do not add collection fields.
 

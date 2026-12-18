@@ -17,6 +17,9 @@ const { default: AnalysisResults } = await vite.ssrLoadModule(
 const { default: ArchivedBaseResumeList } = await vite.ssrLoadModule(
   "/src/components/resumes/ArchivedBaseResumeList.jsx"
 );
+const { default: TailoredResumeList } = await vite.ssrLoadModule(
+  "/src/components/resumes/TailoredResumeList.jsx"
+);
 
 after(() => vite.close());
 
@@ -82,4 +85,23 @@ test("labels replaced base CVs separately and warns about unfinished analyses", 
   assert.match(markup, /Archived base CVs/);
   assert.match(markup, /previous-resume\.pdf/);
   assert.match(markup, /may prevent an unfinished analysis from being saved/);
+});
+
+test("lets users preview the saved tailored CV in the CV manager", () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(TailoredResumeList, {
+      onDelete() {},
+      resumes: [
+        {
+          id: "tailored-id",
+          fileName: "base.pdf - Example",
+          extractedText: "TAILORED CV CONTENT",
+          createdAt: "2026-12-18T00:00:00.000Z",
+        },
+      ],
+    })
+  );
+
+  assert.match(markup, /View saved CV/);
+  assert.match(markup, /TAILORED CV CONTENT/);
 });

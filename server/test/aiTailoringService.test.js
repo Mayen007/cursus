@@ -63,4 +63,39 @@ describe("AI tailoring personal-data redaction", () => {
     expect(prompt).toContain("Built React interfaces.");
     expect(tailoredText).not.toContain("Jane Mwangi");
   });
+
+  it("uses confirmed keywords in external rewrites even when the provider omits them", async () => {
+    const tailoredText = await generateTailoredCv({
+      cvText: personalDetails,
+      jobTitle: "Software Engineer",
+      jobDescription: "Node.js developer",
+      matchedKeywords: [{ label: "React" }],
+      confirmedKeywords: ["Node.js"],
+    });
+
+    const requestBody = JSON.parse(fetch.mock.calls[0][1].body);
+    const prompt = requestBody.messages[1].content;
+
+    expect(prompt).toContain("User-confirmed skills to include when relevant: Node.js");
+    expect(tailoredText).toContain("Relevant experience keywords: Node.js");
+  });
+
+  it("still rejects catalog skills that were neither in the CV nor confirmed", async () => {
+    fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: "React and TypeScript developer." } }],
+      }),
+    });
+
+    await expect(
+      generateTailoredCv({
+        cvText: personalDetails,
+        jobTitle: "Software Engineer",
+        jobDescription: "Node.js developer",
+        matchedKeywords: [{ label: "React" }],
+        confirmedKeywords: ["Node.js"],
+      })
+    ).rejects.toMatchObject({ status: 422 });
+  });
 });

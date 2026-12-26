@@ -297,7 +297,7 @@ const confirmedCopy = await request(app)
 
 expect(confirmedCopy.status).toBe(201);
 expect(confirmedCopy.body.resume.extractedText).toContain(
-  "Relevant experience keywords: React, TypeScript"
+  "Skills\nTypeScript"
 );
 expect(confirmedCopy.body.resume.extractedText).not.toBe(savedCopy.body.resume.extractedText);
 ```

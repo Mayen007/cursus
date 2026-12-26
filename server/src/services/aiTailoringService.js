@@ -63,18 +63,11 @@ export function redactPersonalData(cvText) {
     .join("\n");
 }
 
-export function addLocalTailoring(cvText, jobTitle, matchedKeywords, confirmedKeywords = []) {
-  const matchedLabels = [
-    ...new Set([...matchedKeywords.map(({ label }) => label), ...confirmedKeywords]),
-  ];
-  if (!matchedLabels.length) return cvText.trim();
+export function addLocalTailoring(cvText, confirmedKeywords = []) {
+  const confirmedLabels = [...new Set(confirmedKeywords)];
+  if (!confirmedLabels.length) return cvText.trim();
 
-  const positioning = [
-    "TAILORED POSITIONING",
-    `Role focus: ${jobTitle}`,
-    `Relevant experience keywords: ${matchedLabels.join(", ")}`,
-  ].join("\n");
-  return `${cvText.trim()}\n\n${positioning}`;
+  return `${cvText.trim()}\n\nSkills\n${confirmedLabels.join(", ")}`;
 }
 
 function hasUnsupportedCatalogKeywords(originalText, rewrittenText, confirmedKeywords = []) {
@@ -91,11 +84,11 @@ export async function generateTailoredCv({
   cvText,
   jobTitle,
   jobDescription,
-  matchedKeywords,
+  matchedKeywords: _matchedKeywords,
   confirmedKeywords = [],
 }) {
   if (!env.aiApiKey) {
-    return addLocalTailoring(cvText, jobTitle, matchedKeywords, confirmedKeywords);
+    return addLocalTailoring(cvText, confirmedKeywords);
   }
 
   const prompt = [
@@ -135,7 +128,7 @@ export async function generateTailoredCv({
   }
 
   if (!rewrittenText) {
-    return addLocalTailoring(cvText, jobTitle, matchedKeywords, confirmedKeywords);
+    return addLocalTailoring(cvText, confirmedKeywords);
   }
   if (hasUnsupportedCatalogKeywords(cvText, rewrittenText, confirmedKeywords)) {
     throw Object.assign(
@@ -151,6 +144,6 @@ export async function generateTailoredCv({
     return keyword && !includesAlias(redactedText, keyword.aliases);
   });
   return missingConfirmedKeywords.length
-    ? addLocalTailoring(redactedText, jobTitle, [], missingConfirmedKeywords)
+    ? addLocalTailoring(redactedText, missingConfirmedKeywords)
     : redactedText;
 }

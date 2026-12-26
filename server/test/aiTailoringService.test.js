@@ -7,6 +7,7 @@ vi.stubEnv("AI_MODEL", "test-model");
 const { generateTailoredCv, redactPersonalData } = await import(
   "../src/services/aiTailoringService.js"
 );
+const { env } = await import("../src/config/env.js");
 
 const personalDetails = [
   "Jane Mwangi | Software Engineer",
@@ -21,6 +22,7 @@ const personalDetails = [
 
 describe("AI tailoring personal-data redaction", () => {
   beforeEach(() => {
+    env.aiApiKey = "test-api-key";
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -64,6 +66,20 @@ describe("AI tailoring personal-data redaction", () => {
     expect(tailoredText).not.toContain("Jane Mwangi");
   });
 
+  it("does not add an internal positioning block to saved local CV text", async () => {
+    env.aiApiKey = "";
+
+    const tailoredText = await generateTailoredCv({
+      cvText: personalDetails,
+      jobTitle: "Software Engineer",
+      jobDescription: "React and Node.js developer",
+      matchedKeywords: [{ label: "React" }],
+      confirmedKeywords: [],
+    });
+
+    expect(tailoredText).toBe(personalDetails);
+  });
+
   it("uses confirmed keywords in external rewrites even when the provider omits them", async () => {
     const tailoredText = await generateTailoredCv({
       cvText: personalDetails,
@@ -77,7 +93,7 @@ describe("AI tailoring personal-data redaction", () => {
     const prompt = requestBody.messages[1].content;
 
     expect(prompt).toContain("User-confirmed skills to include when relevant: Node.js");
-    expect(tailoredText).toContain("Relevant experience keywords: Node.js");
+    expect(tailoredText).toContain("Skills\nNode.js");
   });
 
   it("still rejects catalog skills that were neither in the CV nor confirmed", async () => {

@@ -108,7 +108,6 @@ describe.skipIf(!TEST_MONGODB_URI)("MongoDB-backed workspace flow", () => {
 
     expect(savedCopy.status).toBe(201);
     expect(savedCopy.body.resume.extractedText).toContain(resumeText);
-    expect(savedCopy.body.resume.extractedText).toContain("Relevant experience keywords: React");
     expect(savedCopy.body.resume.extractedText).not.toContain("TypeScript");
     expect(savedCopy.body.resume.applicationId).toBe(applicationId);
 
@@ -122,9 +121,7 @@ describe.skipIf(!TEST_MONGODB_URI)("MongoDB-backed workspace flow", () => {
 
     expect(confirmedCopy.status).toBe(201);
     expect(confirmedCopy.body.resume.extractedText).toContain(resumeText);
-    expect(confirmedCopy.body.resume.extractedText).toContain(
-      "Relevant experience keywords: React, TypeScript"
-    );
+    expect(confirmedCopy.body.resume.extractedText).toContain("Skills\nTypeScript");
     expect(confirmedCopy.body.resume.extractedText).not.toBe(savedCopy.body.resume.extractedText);
     expect(confirmedCopy.body.resume.applicationId).toBe(applicationId);
 

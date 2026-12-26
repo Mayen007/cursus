@@ -183,7 +183,8 @@ extract keywords and suggest rewrites, but must not decide the score.
 
 The implemented flow uses deterministic keyword extraction and best-effort pattern-based
 personal-data redaction. Optional OpenAI-compatible AI rewriting is available when `AI_API_KEY`
-is configured; otherwise, the server creates a local positioning section. Generated output is
+is configured; otherwise, the server preserves the source CV and appends confirmed skills locally.
+Generated output is
 checked against catalog skills and rejected if it adds one absent from the base CV unless the user
 has explicitly confirmed that skill. See `TAILORING.md` for current behavior and redaction
 limitations. Only successful external AI responses are redacted again before storage; local output

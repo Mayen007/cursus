@@ -42,7 +42,7 @@ local-only configuration with no AI provider key.
 | ST-02 | Create an application with company, title, platform, date, and a four-line job description; change its status. | The application is stored, the status history is updated, and changing status does not change the selected status filter.                                                                 | Pass    |
 | ST-03 | Upload a generated DOCX containing more than 100 characters of synthetic CV text.                              | Text is extracted and displayed; the original uploaded file is not retained.                                                                                                              | Pass    |
 | ST-04 | Analyze the CV against required React and preferred TypeScript requirements.                                   | A deterministic 67/100 score is shown; React is matched and TypeScript is reported missing on line 4.                                                                                     | Pass    |
-| ST-05 | Save the same analysis once after rejecting TypeScript and once after confirming it.                               | Both copies retain the source text; only the confirmed copy includes TypeScript in its tailored positioning.                                                                           | Pending rerun |
+| ST-05 | Save the same analysis once after rejecting TypeScript and once after confirming it.                               | Both copies retain the source text; only the confirmed copy includes TypeScript in a `Skills` section.                                                                               | Pass |
 | ST-06 | Reopen the CV library and dashboard after saving.                                                              | The tailored copy is linked to its application and source CV; the dashboard renders its timestamp without a date error.                                                                   | Pass    |
 | ST-07 | Replace the current base CV.                                                                                   | The former base appears separately as an archived source, not as a generated copy. Saving an unfinished analysis against its original source is also covered by a server regression test. | Pass    |
 | ST-08 | Use a second synthetic account to request applications.                                                        | The second account cannot see the first account's records.                                                                                                                                | Pass    |
@@ -112,9 +112,10 @@ command runs lint, both workspace test suites, and the client production build:
 - **Diff whitespace check:** passed.
 
 Early runs surfaced test-harness issues rather than application failures: the system test's
-default five-second timeout was too short for the database-backed flow, and its assertion expected
-the unmodified CV although local tailoring intentionally appends positioning text. The system
-test now allows 30 seconds and verifies the intended output and absence of an unconfirmed skill.
+default five-second timeout was too short for the database-backed flow, and its old assertion
+expected the unmodified CV while local tailoring appended positioning text. The system test now
+allows 30 seconds and verifies that local output retains the source text and excludes an
+unconfirmed skill.
 A password-change test also received a 15-second timeout because bcrypt work can exceed the
 five-second default when the suite runs concurrently. After these corrections, the full check
 passed.

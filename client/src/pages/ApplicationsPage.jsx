@@ -20,6 +20,7 @@ export default function ApplicationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [view, setView] = useState("board");
   const [selectedStatus, setSelectedStatus] = useState(DEFAULT_APPLICATION_STATUS);
   const [searchTerm, setSearchTerm] = useState("");
@@ -49,6 +50,7 @@ export default function ApplicationsPage() {
   async function handleSave(application) {
     setIsSaving(true);
     setError("");
+    setFeedback("");
     try {
       const saved = editingApplication
         ? await updateApplication(application)
@@ -62,6 +64,7 @@ export default function ApplicationsPage() {
         setSelectedStatus(saved.status);
         setStatusFilter(saved.status);
       }
+      setFeedback(editingApplication ? "Application updated." : "Application added.");
       setIsDialogOpen(false);
       setEditingApplication(null);
     } catch (requestError) {
@@ -78,11 +81,13 @@ export default function ApplicationsPage() {
 
   async function handleDelete() {
     setError("");
+    setFeedback("");
     try {
       await deleteApplication(applicationToDelete.id);
       setApplications((current) =>
         current.filter((application) => application.id !== applicationToDelete.id)
       );
+      setFeedback("Application deleted.");
       setApplicationToDelete(null);
     } catch (requestError) {
       setError(requestError.message);
@@ -91,11 +96,13 @@ export default function ApplicationsPage() {
 
   async function handleStatusChange(applicationId, status) {
     setError("");
+    setFeedback("");
     try {
       const updated = await updateApplicationStatus(applicationId, status);
       setApplications((current) =>
         current.map((application) => (application.id === updated.id ? updated : application))
       );
+      setFeedback(`Application moved to ${status}.`);
     } catch (requestError) {
       setError(requestError.message);
     }
@@ -188,6 +195,11 @@ export default function ApplicationsPage() {
         {error && (
           <p className="mt-4 border-l-2 border-gap py-1 pl-3 text-sm" role="alert">
             {error}
+          </p>
+        )}
+        {feedback && (
+          <p className="mt-4 border-l-2 border-match py-1 pl-3 text-sm" role="status">
+            {feedback}
           </p>
         )}
 

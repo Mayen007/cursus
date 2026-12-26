@@ -49,6 +49,14 @@ export default function BaseResumeSection({ baseResume, onUpload }) {
   }
 
   function handleReplace() {
+    if (
+      baseResume &&
+      !window.confirm(
+        "Replace this base CV? The previous base will be kept in Archived base CVs."
+      )
+    ) {
+      return;
+    }
     fileInputRef.current?.click();
   }
 

@@ -30,7 +30,7 @@ The client displays the results and requires the user to review each missing-key
 recommendation before saving. Saving creates a tailored CV record linked to the analysis,
 application, and source CV. It finds the source CV by the recorded ID and owner, so replacing the
 current base CV does not invalidate an unfinished analysis. Confirmed missing keywords are passed
-to the generator and included in its positioning; rejected keywords are not. Confirm a keyword
+to the generator and included in a `Skills` section; rejected keywords are not. Confirm a keyword
 only when actual experience supports it. The CV manager lists saved copies and provides an
 expandable preview of each copy's extracted text.
 
@@ -38,8 +38,8 @@ When `AI_API_KEY` is configured, an OpenAI-compatible endpoint (`AI_API_URL`) re
 CV text with `AI_MODEL`. The provider is instructed to preserve the base CV and include user-
 confirmed skills; the server rejects generated text that introduces any other catalog skill absent
 from the source. This FR7 guard covers only the eight catalog skills; it does not detect skills
-outside that catalog. Without an API key, the server creates a deterministic tailored positioning
-section from matching and user-confirmed skills.
+outside that catalog. Without an API key, the server preserves the source CV text and appends a
+`Skills` section only when missing keywords were confirmed.
 The analysis response's `tailoringMode` reports whether external rewriting is configured. Keyword
 analysis and scoring always run locally. The results interface explains which data is sent when
 external rewriting is enabled and that personal-data redaction may not catch every detail.

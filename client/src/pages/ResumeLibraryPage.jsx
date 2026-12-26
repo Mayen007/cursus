@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import ArchivedBaseResumeList from "../components/resumes/ArchivedBaseResumeList.jsx";
 import BaseResumeSection from "../components/resumes/BaseResumeSection.jsx";
 import TailoredResumeList from "../components/resumes/TailoredResumeList.jsx";
+import DeleteResumeDialog from "../components/resumes/DeleteResumeDialog.jsx";
 import WorkspaceNavigation from "../components/WorkspaceNavigation.jsx";
 import { deleteResume, getResumes, uploadBaseResume } from "../lib/resumeApi.js";
 
@@ -12,6 +13,8 @@ export default function ResumeLibraryPage() {
   const [archivedBaseResumes, setArchivedBaseResumes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [resumeToDelete, setResumeToDelete] = useState(null);
 
   useEffect(() => {
     let isActive = true;
@@ -44,10 +47,13 @@ export default function ResumeLibraryPage() {
 
   async function handleDelete(resume) {
     setError("");
+    setFeedback("");
     try {
       await deleteResume(resume.id);
       setTailoredResumes((current) => current.filter((item) => item.id !== resume.id));
       setArchivedBaseResumes((current) => current.filter((item) => item.id !== resume.id));
+      setFeedback("CV deleted.");
+      setResumeToDelete(null);
     } catch (requestError) {
       setError(requestError.message);
     }
@@ -86,15 +92,27 @@ export default function ResumeLibraryPage() {
             {error}
           </p>
         )}
+        {feedback && (
+          <p className="mt-4 border-l-2 border-match py-1 pl-3 text-sm" role="status">
+            {feedback}
+          </p>
+        )}
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           <BaseResumeSection baseResume={baseResume} onUpload={handleUpload} />
           <div className="space-y-10">
-            <TailoredResumeList onDelete={handleDelete} resumes={tailoredResumes} />
-            <ArchivedBaseResumeList onDelete={handleDelete} resumes={archivedBaseResumes} />
+            <TailoredResumeList onDelete={setResumeToDelete} resumes={tailoredResumes} />
+            <ArchivedBaseResumeList onDelete={setResumeToDelete} resumes={archivedBaseResumes} />
           </div>
         </div>
       </section>
+      {resumeToDelete && (
+        <DeleteResumeDialog
+          resume={resumeToDelete}
+          onClose={() => setResumeToDelete(null)}
+          onConfirm={() => handleDelete(resumeToDelete)}
+        />
+      )}
     </main>
   );
 }

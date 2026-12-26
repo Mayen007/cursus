@@ -20,6 +20,9 @@ const { default: ArchivedBaseResumeList } = await vite.ssrLoadModule(
 const { default: TailoredResumeList } = await vite.ssrLoadModule(
   "/src/components/resumes/TailoredResumeList.jsx"
 );
+const { default: DeleteResumeDialog } = await vite.ssrLoadModule(
+  "/src/components/resumes/DeleteResumeDialog.jsx"
+);
 
 after(() => vite.close());
 
@@ -104,4 +107,20 @@ test("lets users preview the saved tailored CV in the CV manager", () => {
 
   assert.match(markup, /View saved CV/);
   assert.match(markup, /TAILORED CV CONTENT/);
+});
+
+test("requires an explicit confirmation before deleting a CV copy", () => {
+  const markup = renderToStaticMarkup(
+    React.createElement(DeleteResumeDialog, {
+      resume: { fileName: "base.pdf - Example" },
+      onClose() {},
+      onConfirm() {},
+    })
+  );
+
+  assert.match(markup, /Delete CV copy/);
+  assert.match(markup, /base\.pdf - Example/);
+  assert.match(markup, /cannot be undone/);
+  assert.match(markup, /Keep CV/);
+  assert.match(markup, /Delete CV/);
 });
